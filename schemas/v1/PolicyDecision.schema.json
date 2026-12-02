@@ -1,0 +1,149 @@
+{
+  "$defs": {
+    "EpisodeContext": {
+      "additionalProperties": false,
+      "properties": {
+        "experiment_arm": {
+          "enum": [
+            "B0",
+            "B1",
+            "B2",
+            "B3",
+            "B4",
+            "A1",
+            "A2",
+            "A3",
+            "TRACK_A"
+          ],
+          "title": "Experiment Arm",
+          "type": "string"
+        },
+        "incident_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "scenario_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "workload_seed": {
+          "minimum": 0,
+          "title": "Workload Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "incident_id",
+        "scenario_id",
+        "experiment_arm",
+        "workload_seed"
+      ],
+      "title": "EpisodeContext",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "action_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Action Id",
+      "type": "string"
+    },
+    "checkpoint_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Checkpoint Id"
+    },
+    "context": {
+      "$ref": "#/$defs/EpisodeContext"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+    },
+    "policy_version": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Policy Version",
+      "type": "string"
+    },
+    "proposal_digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Proposal Digest",
+      "type": "string"
+    },
+    "reason_codes": {
+      "items": {
+        "pattern": "^[A-Z][A-Z0-9_]{0,79}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Reason Codes",
+      "type": "array"
+    },
+    "record_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Record Id",
+      "type": "string"
+    },
+    "record_type": {
+      "const": "PolicyDecision",
+      "title": "Record Type",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Source",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "APPROVED",
+        "REJECTED"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "synthetic": {
+      "title": "Synthetic",
+      "type": "boolean"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "record_id",
+    "context",
+    "timestamp",
+    "source",
+    "synthetic",
+    "record_type",
+    "action_id",
+    "proposal_digest",
+    "policy_version",
+    "status",
+    "reason_codes",
+    "checkpoint_id",
+    "expires_at"
+  ],
+  "title": "PolicyDecision",
+  "type": "object"
+}

@@ -1,0 +1,42 @@
+{
+  "action": {
+    "action_type": "ROUTE_TO_APPROVED_MODEL_REVISION",
+    "desired_identity": {
+      "configuration_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "feature_schema_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "model_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    "expected_identity": {
+      "configuration_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "feature_schema_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "model_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "target": {
+      "kind": "Deployment",
+      "name": "taxi-inference",
+      "namespace": "verimlops-research"
+    }
+  },
+  "action_id": "action-001",
+  "attempt": 1,
+  "context": {
+    "experiment_arm": "B3",
+    "incident_id": "inc-synthetic-001",
+    "scenario_id": "scenario-synthetic-001",
+    "workload_seed": 42
+  },
+  "evidence_ids": [
+    "ev-0123456789abcdef0123456789abcdef"
+  ],
+  "idempotency_key": "idem-inc-001-attempt-1",
+  "proposer_id": "deterministic-mock-v1",
+  "rationale": "Route to a preapproved synthetic model identity.",
+  "record_id": "proposal",
+  "record_type": "ActionProposal",
+  "schema_version": "1.0.0",
+  "source": "synthetic-member4",
+  "synthetic": true,
+  "timestamp": "2026-12-01T20:00:00Z"
+}

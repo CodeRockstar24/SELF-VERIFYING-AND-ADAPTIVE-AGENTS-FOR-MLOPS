@@ -1,0 +1,16 @@
+work,year,status,problem,remediation,independent_verification,ml_quality_gate,compensation,use_in_verimlops,metadata_status
+ThinkFL,2026,"TOSEM; supplied v2 paper",failure localization,no,no,no,no,"Track A localization foundation",verified
+RCAgent,2024,"CIKM 2024; arXiv:2310.16340",cloud RCA,no,no,no,no,"tool-augmented proposal baseline",verified
+mABC,2024,"Findings of EMNLP 2024",multi-agent microservice RCA,"resolution generation reported",no,no,no,"collaborative proposal arm",verified
+Flow-of-Action,2025,"arXiv:2502.08224",SOP-guided multi-agent RCA,no,no,no,no,"structured proposal workflow",primary review pending
+COCA,2025,"arXiv:2503.23051",code-context RCA,no,no,no,no,"evidence design comparison",primary review pending
+MicroRemed/ThinkRemed,2025,"arXiv:2511.01166 preprint",end-to-end microservice remediation,yes,"feedback loop; independence comparison pending",no,"iterative remediation reported","direct comparison",primary review pending
+E2E-REME,2026,"arXiv:2604.11094 preprint",learned end-to-end remediation,yes,"comparison pending",no,"comparison pending","direct comparison",primary review pending
+AIOpsLab,2025,"MLSys 2025",cloud-agent framework and evaluation,yes,"outcome evaluation framework",no,"scenario reset support","testbed methodology",verified at project/paper level
+OpenRCA,2025,"ICLR 2025 project per supplied brief",RCA benchmark,no,no,no,no,"historical evaluation resource",primary review pending
+RCAEval,2025,"WWW 2025 per supplied brief",RCA benchmark,no,no,no,no,"historical baselines",primary review pending
+ITBench,2025,"ICML 2025",IT automation benchmark,yes,"task outcome metrics",no,"scenario reset/cleanup","outcome-based evaluation",verified
+GuardedAct,2026,"arXiv:2609.11264 preprint",guarded repair,yes,yes,no,"comparison pending","safety comparison",primary review pending
+VeriOps-Agent,2026,"IEEE DOI supplied in brief",evidence-gated operations,yes,yes,no,yes,"safety comparison",primary review pending
+Building AI Agents for Autonomous Clouds,2024,"SoCC 2024; arXiv:2407.12165",agent design principles,"prototype supports resolution","framework-level",no,no,"architecture and evaluation principles",verified
+

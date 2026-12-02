@@ -1,0 +1,26 @@
+﻿schema_version: "1.0.0"
+policy_version: "verification-v1"
+
+freshness:
+  maximum_evidence_age_seconds: 15
+
+serving_window:
+  duration_seconds: 60
+  minimum_offered_requests: 200
+  maximum_error_rate: 0.01
+  maximum_p95_latency_ms: 500
+  minimum_throughput_ratio: 0.95
+  minimum_distinct_witness_examples: 100
+
+sustained_recovery:
+  required_passing_windows: 2
+  soak_duration_seconds: 120
+  serving_horizon_seconds: 600
+  maximum_repair_proposals: 2
+
+regression_quality:
+  target: trip_duration
+  unit: seconds
+  witness_mae_ceiling_seconds: null
+  maximum_relative_mae_degradation: null
+  calibration_status: REQUIRED

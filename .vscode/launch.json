@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Member 1: Environment doctor",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "verimlops",
+      "args": [
+        "doctor"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe"
+    }
+  ]
+}

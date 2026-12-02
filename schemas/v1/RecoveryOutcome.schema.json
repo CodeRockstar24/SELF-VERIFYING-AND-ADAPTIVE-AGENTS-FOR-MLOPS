@@ -1,0 +1,390 @@
+{
+  "$defs": {
+    "EpisodeContext": {
+      "additionalProperties": false,
+      "properties": {
+        "experiment_arm": {
+          "enum": [
+            "B0",
+            "B1",
+            "B2",
+            "B3",
+            "B4",
+            "A1",
+            "A2",
+            "A3",
+            "TRACK_A"
+          ],
+          "title": "Experiment Arm",
+          "type": "string"
+        },
+        "incident_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "scenario_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "workload_seed": {
+          "minimum": 0,
+          "title": "Workload Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "incident_id",
+        "scenario_id",
+        "experiment_arm",
+        "workload_seed"
+      ],
+      "title": "EpisodeContext",
+      "type": "object"
+    },
+    "GateResult": {
+      "additionalProperties": false,
+      "properties": {
+        "gate": {
+          "enum": [
+            "FRESHNESS",
+            "STATE",
+            "WORKLOAD",
+            "ERRORS",
+            "LATENCY",
+            "THROUGHPUT",
+            "QUALITY"
+          ],
+          "title": "Gate",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{0,79}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "gate",
+        "status",
+        "reason_codes"
+      ],
+      "title": "GateResult",
+      "type": "object"
+    },
+    "VerificationDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "gates": {
+          "items": {
+            "$ref": "#/$defs/GateResult"
+          },
+          "minItems": 1,
+          "title": "Gates",
+          "type": "array"
+        },
+        "measurements": {
+          "$ref": "#/$defs/VerificationMeasurements"
+        },
+        "policy_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{0,79}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "VerificationDecision",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "WINDOW",
+            "SOAK",
+            "SUSTAINED",
+            "COMPENSATION"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "window_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Window Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "status",
+        "stage",
+        "policy_version",
+        "window_ids",
+        "gates",
+        "measurements",
+        "reason_codes"
+      ],
+      "title": "VerificationDecision",
+      "type": "object"
+    },
+    "VerificationMeasurements": {
+      "additionalProperties": false,
+      "properties": {
+        "clean_witness_mae_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Clean Witness Mae Seconds"
+        },
+        "distinct_witness_examples": {
+          "minimum": 0,
+          "title": "Distinct Witness Examples",
+          "type": "integer"
+        },
+        "error_rate": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Rate"
+        },
+        "observed_requests": {
+          "minimum": 0,
+          "title": "Observed Requests",
+          "type": "integer"
+        },
+        "offered_requests": {
+          "minimum": 0,
+          "title": "Offered Requests",
+          "type": "integer"
+        },
+        "p95_latency_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "P95 Latency Ms"
+        },
+        "successful_throughput_rps": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Successful Throughput Rps"
+        },
+        "witness_mae_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Witness Mae Seconds"
+        }
+      },
+      "required": [
+        "offered_requests",
+        "observed_requests",
+        "distinct_witness_examples",
+        "error_rate",
+        "p95_latency_ms",
+        "successful_throughput_rps",
+        "witness_mae_seconds",
+        "clean_witness_mae_seconds"
+      ],
+      "title": "VerificationMeasurements",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "configuration_restored": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Configuration Restored"
+    },
+    "context": {
+      "$ref": "#/$defs/EpisodeContext"
+    },
+    "reason_codes": {
+      "items": {
+        "pattern": "^[A-Z][A-Z0-9_]{0,79}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Reason Codes",
+      "type": "array"
+    },
+    "record_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Record Id",
+      "type": "string"
+    },
+    "record_type": {
+      "const": "RecoveryOutcome",
+      "title": "Record Type",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "service_verified": {
+      "title": "Service Verified",
+      "type": "boolean"
+    },
+    "source": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Source",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "VERIFIED_RECOVERY",
+        "VERIFIED_FALLBACK",
+        "RESTORED_CONFIGURATION",
+        "UNVERIFIED_RESTORATION",
+        "REJECTED_BY_POLICY",
+        "CONFLICT",
+        "UNRESOLVED",
+        "ESCALATED"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "synthetic": {
+      "title": "Synthetic",
+      "type": "boolean"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "verification": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/VerificationDecision"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "record_id",
+    "context",
+    "timestamp",
+    "source",
+    "synthetic",
+    "record_type",
+    "status",
+    "configuration_restored",
+    "service_verified",
+    "verification",
+    "reason_codes"
+  ],
+  "title": "RecoveryOutcome",
+  "type": "object"
+}

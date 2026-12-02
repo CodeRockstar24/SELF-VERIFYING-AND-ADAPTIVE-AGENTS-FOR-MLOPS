@@ -1,0 +1,1806 @@
+{
+  "$defs": {
+    "ActionExecutionRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "action_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Action Id",
+          "type": "string"
+        },
+        "after_snapshot": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "before_snapshot_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Before Snapshot Id",
+          "type": "string"
+        },
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "finished_at": {
+          "format": "date-time",
+          "title": "Finished At",
+          "type": "string"
+        },
+        "idempotency_key": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "mutation_state": {
+          "enum": [
+            "NOT_APPLIED",
+            "APPLIED",
+            "UNKNOWN"
+          ],
+          "title": "Mutation State",
+          "type": "string"
+        },
+        "proposal_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{0,79}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "ActionExecutionRecord",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "request_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Request Digest",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "APPLIED",
+            "DRY_RUN",
+            "FAILED",
+            "TIMED_OUT",
+            "CONFLICT"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "action_id",
+        "proposal_id",
+        "idempotency_key",
+        "request_digest",
+        "started_at",
+        "finished_at",
+        "status",
+        "mutation_state",
+        "before_snapshot_id",
+        "after_snapshot",
+        "reason_codes"
+      ],
+      "title": "ActionExecutionRecord",
+      "type": "object"
+    },
+    "ActionProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "discriminator": {
+            "mapping": {
+              "RESTART_APPROVED_WORKLOAD": "#/$defs/RestartWorkload",
+              "RESTORE_APPROVED_CONFIGURATION": "#/$defs/RestoreConfiguration",
+              "ROLLBACK_APPROVED_DEPLOYMENT": "#/$defs/RollbackDeployment",
+              "ROUTE_TO_APPROVED_MODEL_REVISION": "#/$defs/RouteModel"
+            },
+            "propertyName": "action_type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/RouteModel"
+            },
+            {
+              "$ref": "#/$defs/RestoreConfiguration"
+            },
+            {
+              "$ref": "#/$defs/RollbackDeployment"
+            },
+            {
+              "$ref": "#/$defs/RestartWorkload"
+            }
+          ],
+          "title": "Action"
+        },
+        "action_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Action Id",
+          "type": "string"
+        },
+        "attempt": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "idempotency_key": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "proposer_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Proposer Id",
+          "type": "string"
+        },
+        "rationale": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "ActionProposal",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "action_id",
+        "proposer_id",
+        "idempotency_key",
+        "attempt",
+        "action",
+        "evidence_ids",
+        "rationale"
+      ],
+      "title": "ActionProposal",
+      "type": "object"
+    },
+    "CompensationPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "discriminator": {
+            "mapping": {
+              "RESTART_APPROVED_WORKLOAD": "#/$defs/RestartWorkload",
+              "RESTORE_APPROVED_CONFIGURATION": "#/$defs/RestoreConfiguration",
+              "ROLLBACK_APPROVED_DEPLOYMENT": "#/$defs/RollbackDeployment",
+              "ROUTE_TO_APPROVED_MODEL_REVISION": "#/$defs/RouteModel"
+            },
+            "propertyName": "action_type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/RouteModel"
+            },
+            {
+              "$ref": "#/$defs/RestoreConfiguration"
+            },
+            {
+              "$ref": "#/$defs/RollbackDeployment"
+            },
+            {
+              "$ref": "#/$defs/RestartWorkload"
+            }
+          ],
+          "title": "Action"
+        },
+        "checkpoint_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Checkpoint Id",
+          "type": "string"
+        },
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "failed_action_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Failed Action Id",
+          "type": "string"
+        },
+        "known_good_snapshot": {
+          "$ref": "#/$defs/StateSnapshot"
+        },
+        "maximum_attempts": {
+          "maximum": 2,
+          "minimum": 1,
+          "title": "Maximum Attempts",
+          "type": "integer"
+        },
+        "policy_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "CompensationPlan",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "failed_action_id",
+        "checkpoint_id",
+        "known_good_snapshot",
+        "action",
+        "policy_version",
+        "maximum_attempts"
+      ],
+      "title": "CompensationPlan",
+      "type": "object"
+    },
+    "CostRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "cost_usd": {
+          "minimum": 0,
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "input_tokens": {
+          "minimum": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "model_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Model Id",
+          "type": "string"
+        },
+        "output_tokens": {
+          "minimum": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "CostRecord",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "tool_calls": {
+          "minimum": 0,
+          "title": "Tool Calls",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "model_id",
+        "input_tokens",
+        "output_tokens",
+        "tool_calls",
+        "cost_usd"
+      ],
+      "title": "CostRecord",
+      "type": "object"
+    },
+    "DatasetManifest": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "dataset_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Dataset Digest",
+          "type": "string"
+        },
+        "partitions": {
+          "items": {
+            "$ref": "#/$defs/DatasetPartition"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Partitions",
+          "type": "array"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "DatasetManifest",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "dataset_digest",
+        "partitions"
+      ],
+      "title": "DatasetManifest",
+      "type": "object"
+    },
+    "DatasetPartition": {
+      "additionalProperties": false,
+      "properties": {
+        "ends_at": {
+          "format": "date-time",
+          "title": "Ends At",
+          "type": "string"
+        },
+        "manifest_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Manifest Digest",
+          "type": "string"
+        },
+        "partition_id": {
+          "pattern": "^part-[0-9a-f]{32}$",
+          "title": "Partition Id",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "training",
+            "calibration",
+            "witness",
+            "audit"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "row_count": {
+          "exclusiveMinimum": 0,
+          "title": "Row Count",
+          "type": "integer"
+        },
+        "starts_at": {
+          "format": "date-time",
+          "title": "Starts At",
+          "type": "string"
+        },
+        "target": {
+          "const": "trip_duration",
+          "title": "Target",
+          "type": "string"
+        },
+        "unit": {
+          "const": "seconds",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "partition_id",
+        "role",
+        "manifest_digest",
+        "starts_at",
+        "ends_at",
+        "row_count",
+        "target",
+        "unit"
+      ],
+      "title": "DatasetPartition",
+      "type": "object"
+    },
+    "DiagnosisCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confidence"
+        },
+        "entity_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "entity_kind": {
+          "enum": [
+            "Service",
+            "Deployment",
+            "Pod",
+            "Node"
+          ],
+          "title": "Entity Kind",
+          "type": "string"
+        },
+        "explanation": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "namespace": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Namespace"
+        },
+        "rank": {
+          "minimum": 1,
+          "title": "Rank",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rank",
+        "entity_kind",
+        "entity_id",
+        "namespace",
+        "confidence",
+        "explanation"
+      ],
+      "title": "DiagnosisCandidate",
+      "type": "object"
+    },
+    "EpisodeContext": {
+      "additionalProperties": false,
+      "properties": {
+        "experiment_arm": {
+          "enum": [
+            "B0",
+            "B1",
+            "B2",
+            "B3",
+            "B4",
+            "A1",
+            "A2",
+            "A3",
+            "TRACK_A"
+          ],
+          "title": "Experiment Arm",
+          "type": "string"
+        },
+        "incident_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "scenario_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "workload_seed": {
+          "minimum": 0,
+          "title": "Workload Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "incident_id",
+        "scenario_id",
+        "experiment_arm",
+        "workload_seed"
+      ],
+      "title": "EpisodeContext",
+      "type": "object"
+    },
+    "ExperimentScenario": {
+      "additionalProperties": false,
+      "properties": {
+        "arm": {
+          "enum": [
+            "B0",
+            "B1",
+            "B2",
+            "B3",
+            "B4",
+            "A1",
+            "A2",
+            "A3",
+            "TRACK_A"
+          ],
+          "title": "Arm",
+          "type": "string"
+        },
+        "configuration_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Configuration Digest",
+          "type": "string"
+        },
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "dataset_manifest_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Dataset Manifest Digest",
+          "type": "string"
+        },
+        "deadline_seconds": {
+          "exclusiveMinimum": 0,
+          "title": "Deadline Seconds",
+          "type": "integer"
+        },
+        "fault_family": {
+          "enum": [
+            "WRONG_MODEL",
+            "FEATURE_MISMATCH",
+            "DEPENDENCY_OUTAGE",
+            "INFERENCE_LATENCY",
+            "RESOURCE_PRESSURE",
+            "TRAINING_CONFIGURATION",
+            "BAD_MODEL_PROMOTION",
+            "DEPLOYMENT_CONFIGURATION",
+            "HEALTHY_CONTROL"
+          ],
+          "title": "Fault Family",
+          "type": "string"
+        },
+        "model_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Model Digest",
+          "type": "string"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "ExperimentScenario",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "resource": {
+          "$ref": "#/$defs/ResourceRef"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "LOW",
+            "HIGH",
+            "NONE"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "fault_family",
+        "severity",
+        "arm",
+        "resource",
+        "dataset_manifest_digest",
+        "model_digest",
+        "configuration_digest",
+        "deadline_seconds"
+      ],
+      "title": "ExperimentScenario",
+      "type": "object"
+    },
+    "FinalAudit": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "fault_manifest_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Fault Manifest Digest",
+          "type": "string"
+        },
+        "mae_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mae Seconds"
+        },
+        "partition_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Partition Id",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{0,79}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "FinalAudit",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "partition_id",
+        "fault_manifest_digest",
+        "status",
+        "mae_seconds",
+        "reason_codes"
+      ],
+      "title": "FinalAudit",
+      "type": "object"
+    },
+    "GateResult": {
+      "additionalProperties": false,
+      "properties": {
+        "gate": {
+          "enum": [
+            "FRESHNESS",
+            "STATE",
+            "WORKLOAD",
+            "ERRORS",
+            "LATENCY",
+            "THROUGHPUT",
+            "QUALITY"
+          ],
+          "title": "Gate",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{0,79}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "gate",
+        "status",
+        "reason_codes"
+      ],
+      "title": "GateResult",
+      "type": "object"
+    },
+    "PolicyDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "action_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Action Id",
+          "type": "string"
+        },
+        "checkpoint_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Checkpoint Id"
+        },
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "expires_at": {
+          "format": "date-time",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "policy_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "proposal_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Proposal Digest",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{0,79}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "PolicyDecision",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "APPROVED",
+            "REJECTED"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "action_id",
+        "proposal_digest",
+        "policy_version",
+        "status",
+        "reason_codes",
+        "checkpoint_id",
+        "expires_at"
+      ],
+      "title": "PolicyDecision",
+      "type": "object"
+    },
+    "RankedDiagnosis": {
+      "additionalProperties": false,
+      "properties": {
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/DiagnosisCandidate"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Candidates",
+          "type": "array"
+        },
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "model_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Model Id",
+          "type": "string"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "RankedDiagnosis",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "track": {
+          "enum": [
+            "HISTORICAL_LOCALIZATION",
+            "LIVE_REMEDIATION"
+          ],
+          "title": "Track",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "track",
+        "model_id",
+        "candidates",
+        "evidence_ids"
+      ],
+      "title": "RankedDiagnosis",
+      "type": "object"
+    },
+    "RecoveryOutcome": {
+      "additionalProperties": false,
+      "properties": {
+        "configuration_restored": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Configuration Restored"
+        },
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "reason_codes": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{0,79}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "RecoveryOutcome",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "service_verified": {
+          "title": "Service Verified",
+          "type": "boolean"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "VERIFIED_RECOVERY",
+            "VERIFIED_FALLBACK",
+            "RESTORED_CONFIGURATION",
+            "UNVERIFIED_RESTORATION",
+            "REJECTED_BY_POLICY",
+            "CONFLICT",
+            "UNRESOLVED",
+            "ESCALATED"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VerificationDecision"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "status",
+        "configuration_restored",
+        "service_verified",
+        "verification",
+        "reason_codes"
+      ],
+      "title": "RecoveryOutcome",
+      "type": "object"
+    },
+    "ResourceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "Deployment",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+          "title": "Name",
+          "type": "string"
+        },
+        "namespace": {
+          "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+          "title": "Namespace",
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "kind",
+        "name"
+      ],
+      "title": "ResourceRef",
+      "type": "object"
+    },
+    "RestartWorkload": {
+      "additionalProperties": false,
+      "properties": {
+        "action_type": {
+          "const": "RESTART_APPROVED_WORKLOAD",
+          "title": "Action Type",
+          "type": "string"
+        },
+        "expected_identity": {
+          "$ref": "#/$defs/StateIdentity"
+        },
+        "target": {
+          "$ref": "#/$defs/ResourceRef"
+        }
+      },
+      "required": [
+        "target",
+        "expected_identity",
+        "action_type"
+      ],
+      "title": "RestartWorkload",
+      "type": "object"
+    },
+    "RestoreConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "action_type": {
+          "const": "RESTORE_APPROVED_CONFIGURATION",
+          "title": "Action Type",
+          "type": "string"
+        },
+        "desired_identity": {
+          "$ref": "#/$defs/StateIdentity"
+        },
+        "expected_identity": {
+          "$ref": "#/$defs/StateIdentity"
+        },
+        "target": {
+          "$ref": "#/$defs/ResourceRef"
+        }
+      },
+      "required": [
+        "target",
+        "expected_identity",
+        "action_type",
+        "desired_identity"
+      ],
+      "title": "RestoreConfiguration",
+      "type": "object"
+    },
+    "RollbackDeployment": {
+      "additionalProperties": false,
+      "properties": {
+        "action_type": {
+          "const": "ROLLBACK_APPROVED_DEPLOYMENT",
+          "title": "Action Type",
+          "type": "string"
+        },
+        "desired_identity": {
+          "$ref": "#/$defs/StateIdentity"
+        },
+        "expected_identity": {
+          "$ref": "#/$defs/StateIdentity"
+        },
+        "target": {
+          "$ref": "#/$defs/ResourceRef"
+        }
+      },
+      "required": [
+        "target",
+        "expected_identity",
+        "action_type",
+        "desired_identity"
+      ],
+      "title": "RollbackDeployment",
+      "type": "object"
+    },
+    "RouteModel": {
+      "additionalProperties": false,
+      "properties": {
+        "action_type": {
+          "const": "ROUTE_TO_APPROVED_MODEL_REVISION",
+          "title": "Action Type",
+          "type": "string"
+        },
+        "desired_identity": {
+          "$ref": "#/$defs/StateIdentity"
+        },
+        "expected_identity": {
+          "$ref": "#/$defs/StateIdentity"
+        },
+        "target": {
+          "$ref": "#/$defs/ResourceRef"
+        }
+      },
+      "required": [
+        "target",
+        "expected_identity",
+        "action_type",
+        "desired_identity"
+      ],
+      "title": "RouteModel",
+      "type": "object"
+    },
+    "StateIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "configuration_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Configuration Digest",
+          "type": "string"
+        },
+        "feature_schema_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Feature Schema Digest",
+          "type": "string"
+        },
+        "image_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Image Digest",
+          "type": "string"
+        },
+        "model_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Model Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "image_digest",
+        "model_digest",
+        "feature_schema_digest",
+        "configuration_digest"
+      ],
+      "title": "StateIdentity",
+      "type": "object"
+    },
+    "StateSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "desired_replicas": {
+          "minimum": 0,
+          "title": "Desired Replicas",
+          "type": "integer"
+        },
+        "generation": {
+          "exclusiveMinimum": 0,
+          "title": "Generation",
+          "type": "integer"
+        },
+        "identity": {
+          "$ref": "#/$defs/StateIdentity"
+        },
+        "observed_generation": {
+          "minimum": 0,
+          "title": "Observed Generation",
+          "type": "integer"
+        },
+        "ready_replicas": {
+          "minimum": 0,
+          "title": "Ready Replicas",
+          "type": "integer"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "StateSnapshot",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "resource": {
+          "$ref": "#/$defs/ResourceRef"
+        },
+        "resource_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Resource Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "resource",
+        "identity",
+        "resource_version",
+        "generation",
+        "observed_generation",
+        "desired_replicas",
+        "ready_replicas"
+      ],
+      "title": "StateSnapshot",
+      "type": "object"
+    },
+    "VerificationDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "gates": {
+          "items": {
+            "$ref": "#/$defs/GateResult"
+          },
+          "minItems": 1,
+          "title": "Gates",
+          "type": "array"
+        },
+        "measurements": {
+          "$ref": "#/$defs/VerificationMeasurements"
+        },
+        "policy_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{0,79}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "VerificationDecision",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "WINDOW",
+            "SOAK",
+            "SUSTAINED",
+            "COMPENSATION"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "window_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Window Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "status",
+        "stage",
+        "policy_version",
+        "window_ids",
+        "gates",
+        "measurements",
+        "reason_codes"
+      ],
+      "title": "VerificationDecision",
+      "type": "object"
+    },
+    "VerificationMeasurements": {
+      "additionalProperties": false,
+      "properties": {
+        "clean_witness_mae_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Clean Witness Mae Seconds"
+        },
+        "distinct_witness_examples": {
+          "minimum": 0,
+          "title": "Distinct Witness Examples",
+          "type": "integer"
+        },
+        "error_rate": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Rate"
+        },
+        "observed_requests": {
+          "minimum": 0,
+          "title": "Observed Requests",
+          "type": "integer"
+        },
+        "offered_requests": {
+          "minimum": 0,
+          "title": "Offered Requests",
+          "type": "integer"
+        },
+        "p95_latency_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "P95 Latency Ms"
+        },
+        "successful_throughput_rps": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Successful Throughput Rps"
+        },
+        "witness_mae_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Witness Mae Seconds"
+        }
+      },
+      "required": [
+        "offered_requests",
+        "observed_requests",
+        "distinct_witness_examples",
+        "error_rate",
+        "p95_latency_ms",
+        "successful_throughput_rps",
+        "witness_mae_seconds",
+        "clean_witness_mae_seconds"
+      ],
+      "title": "VerificationMeasurements",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "compensations": {
+      "items": {
+        "$ref": "#/$defs/CompensationPlan"
+      },
+      "title": "Compensations",
+      "type": "array"
+    },
+    "context": {
+      "$ref": "#/$defs/EpisodeContext"
+    },
+    "costs": {
+      "items": {
+        "$ref": "#/$defs/CostRecord"
+      },
+      "title": "Costs",
+      "type": "array"
+    },
+    "dataset": {
+      "$ref": "#/$defs/DatasetManifest"
+    },
+    "diagnosis": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RankedDiagnosis"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "duration_seconds": {
+      "minimum": 0,
+      "title": "Duration Seconds",
+      "type": "number"
+    },
+    "executions": {
+      "items": {
+        "$ref": "#/$defs/ActionExecutionRecord"
+      },
+      "title": "Executions",
+      "type": "array"
+    },
+    "fault_injected_at": {
+      "format": "date-time",
+      "title": "Fault Injected At",
+      "type": "string"
+    },
+    "final_audit": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FinalAudit"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "outcome": {
+      "$ref": "#/$defs/RecoveryOutcome"
+    },
+    "policy_decisions": {
+      "items": {
+        "$ref": "#/$defs/PolicyDecision"
+      },
+      "title": "Policy Decisions",
+      "type": "array"
+    },
+    "proposals": {
+      "items": {
+        "$ref": "#/$defs/ActionProposal"
+      },
+      "title": "Proposals",
+      "type": "array"
+    },
+    "record_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Record Id",
+      "type": "string"
+    },
+    "record_type": {
+      "const": "EpisodeResult",
+      "title": "Record Type",
+      "type": "string"
+    },
+    "scenario": {
+      "$ref": "#/$defs/ExperimentScenario"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Source",
+      "type": "string"
+    },
+    "synthetic": {
+      "title": "Synthetic",
+      "type": "boolean"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "verifications": {
+      "items": {
+        "$ref": "#/$defs/VerificationDecision"
+      },
+      "title": "Verifications",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "record_id",
+    "context",
+    "timestamp",
+    "source",
+    "synthetic",
+    "record_type",
+    "scenario",
+    "dataset",
+    "fault_injected_at",
+    "diagnosis",
+    "proposals",
+    "policy_decisions",
+    "executions",
+    "verifications",
+    "compensations",
+    "final_audit",
+    "outcome",
+    "costs",
+    "duration_seconds"
+  ],
+  "title": "EpisodeResult",
+  "type": "object"
+}

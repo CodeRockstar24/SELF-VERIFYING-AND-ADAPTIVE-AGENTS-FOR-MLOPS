@@ -1,0 +1,20 @@
+schema_version: "1.0.0"
+status: PROPOSED_NOT_EXECUTED
+fault_families:
+  - WRONG_MODEL
+  - FEATURE_MISMATCH
+  - DEPENDENCY_OUTAGE
+  - INFERENCE_LATENCY
+  - RESOURCE_PRESSURE
+  - TRAINING_CONFIGURATION
+  - BAD_MODEL_PROMOTION
+  - DEPLOYMENT_CONFIGURATION
+severities: [LOW, HIGH]
+workload_seeds: [101, 202, 303, 404, 505]
+arms: [B0, B1, B2, B3, B4, A1, A2, A3]
+faulty_scenarios_per_arm: 80
+target_faulty_episode_runs: 640
+notes:
+  - This is a target budget, not measured evidence or a power calculation.
+  - Arm order must be randomized within each matched scenario block.
+  - Cleanup never counts as autonomous recovery.
