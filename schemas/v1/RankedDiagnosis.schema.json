@@ -1,0 +1,195 @@
+{
+  "$defs": {
+    "DiagnosisCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confidence"
+        },
+        "entity_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "entity_kind": {
+          "enum": [
+            "Service",
+            "Deployment",
+            "Pod",
+            "Node"
+          ],
+          "title": "Entity Kind",
+          "type": "string"
+        },
+        "explanation": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "namespace": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Namespace"
+        },
+        "rank": {
+          "minimum": 1,
+          "title": "Rank",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rank",
+        "entity_kind",
+        "entity_id",
+        "namespace",
+        "confidence",
+        "explanation"
+      ],
+      "title": "DiagnosisCandidate",
+      "type": "object"
+    },
+    "EpisodeContext": {
+      "additionalProperties": false,
+      "properties": {
+        "experiment_arm": {
+          "enum": [
+            "B0",
+            "B1",
+            "B2",
+            "B3",
+            "B4",
+            "A1",
+            "A2",
+            "A3",
+            "TRACK_A"
+          ],
+          "title": "Experiment Arm",
+          "type": "string"
+        },
+        "incident_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "scenario_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "workload_seed": {
+          "minimum": 0,
+          "title": "Workload Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "incident_id",
+        "scenario_id",
+        "experiment_arm",
+        "workload_seed"
+      ],
+      "title": "EpisodeContext",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/DiagnosisCandidate"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Candidates",
+      "type": "array"
+    },
+    "context": {
+      "$ref": "#/$defs/EpisodeContext"
+    },
+    "evidence_ids": {
+      "items": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "model_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Model Id",
+      "type": "string"
+    },
+    "record_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Record Id",
+      "type": "string"
+    },
+    "record_type": {
+      "const": "RankedDiagnosis",
+      "title": "Record Type",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Source",
+      "type": "string"
+    },
+    "synthetic": {
+      "title": "Synthetic",
+      "type": "boolean"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "track": {
+      "enum": [
+        "HISTORICAL_LOCALIZATION",
+        "LIVE_REMEDIATION"
+      ],
+      "title": "Track",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "record_id",
+    "context",
+    "timestamp",
+    "source",
+    "synthetic",
+    "record_type",
+    "track",
+    "model_id",
+    "candidates",
+    "evidence_ids"
+  ],
+  "title": "RankedDiagnosis",
+  "type": "object"
+}

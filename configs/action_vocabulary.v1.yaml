@@ -1,0 +1,15 @@
+schema_version: "1.0.0"
+policy_version: "action-vocabulary-v1"
+target_kind: Deployment
+actions:
+  - ROUTE_TO_APPROVED_MODEL_REVISION
+  - RESTORE_APPROVED_CONFIGURATION
+  - ROLLBACK_APPROVED_DEPLOYMENT
+  - RESTART_APPROVED_WORKLOAD
+executor_boundary:
+  accepts_typed_actions_only: true
+  accepts_shell_commands: false
+  supports_dry_run: true
+notes:
+  - This freezes wire vocabulary, not authorization rules.
+  - Namespace, resource, digest, retry, deadline, and fallback policy arrives in Step 4.

@@ -1,0 +1,513 @@
+{
+  "$defs": {
+    "DatasetPartition": {
+      "additionalProperties": false,
+      "properties": {
+        "ends_at": {
+          "format": "date-time",
+          "title": "Ends At",
+          "type": "string"
+        },
+        "manifest_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Manifest Digest",
+          "type": "string"
+        },
+        "partition_id": {
+          "pattern": "^part-[0-9a-f]{32}$",
+          "title": "Partition Id",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "training",
+            "calibration",
+            "witness",
+            "audit"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "row_count": {
+          "exclusiveMinimum": 0,
+          "title": "Row Count",
+          "type": "integer"
+        },
+        "starts_at": {
+          "format": "date-time",
+          "title": "Starts At",
+          "type": "string"
+        },
+        "target": {
+          "const": "trip_duration",
+          "title": "Target",
+          "type": "string"
+        },
+        "unit": {
+          "const": "seconds",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "partition_id",
+        "role",
+        "manifest_digest",
+        "starts_at",
+        "ends_at",
+        "row_count",
+        "target",
+        "unit"
+      ],
+      "title": "DatasetPartition",
+      "type": "object"
+    },
+    "EpisodeContext": {
+      "additionalProperties": false,
+      "properties": {
+        "experiment_arm": {
+          "enum": [
+            "B0",
+            "B1",
+            "B2",
+            "B3",
+            "B4",
+            "A1",
+            "A2",
+            "A3",
+            "TRACK_A"
+          ],
+          "title": "Experiment Arm",
+          "type": "string"
+        },
+        "incident_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "scenario_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "workload_seed": {
+          "minimum": 0,
+          "title": "Workload Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "incident_id",
+        "scenario_id",
+        "experiment_arm",
+        "workload_seed"
+      ],
+      "title": "EpisodeContext",
+      "type": "object"
+    },
+    "ProbeObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "finished_at": {
+          "format": "date-time",
+          "title": "Finished At",
+          "type": "string"
+        },
+        "latency_ms": {
+          "minimum": 0,
+          "title": "Latency Ms",
+          "type": "number"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "ProbeObservation",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "request_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "resource": {
+          "$ref": "#/$defs/ResourceRef"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "served_state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "SUCCESS",
+            "ERROR",
+            "TIMEOUT",
+            "MALFORMED"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "window_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Window Id",
+          "type": "string"
+        },
+        "witness": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WitnessPrediction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "request_id",
+        "window_id",
+        "resource",
+        "started_at",
+        "finished_at",
+        "latency_ms",
+        "status",
+        "served_state",
+        "witness"
+      ],
+      "title": "ProbeObservation",
+      "type": "object"
+    },
+    "ResourceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "Deployment",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+          "title": "Name",
+          "type": "string"
+        },
+        "namespace": {
+          "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+          "title": "Namespace",
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "kind",
+        "name"
+      ],
+      "title": "ResourceRef",
+      "type": "object"
+    },
+    "StateIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "configuration_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Configuration Digest",
+          "type": "string"
+        },
+        "feature_schema_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Feature Schema Digest",
+          "type": "string"
+        },
+        "image_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Image Digest",
+          "type": "string"
+        },
+        "model_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Model Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "image_digest",
+        "model_digest",
+        "feature_schema_digest",
+        "configuration_digest"
+      ],
+      "title": "StateIdentity",
+      "type": "object"
+    },
+    "StateSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "desired_replicas": {
+          "minimum": 0,
+          "title": "Desired Replicas",
+          "type": "integer"
+        },
+        "generation": {
+          "exclusiveMinimum": 0,
+          "title": "Generation",
+          "type": "integer"
+        },
+        "identity": {
+          "$ref": "#/$defs/StateIdentity"
+        },
+        "observed_generation": {
+          "minimum": 0,
+          "title": "Observed Generation",
+          "type": "integer"
+        },
+        "ready_replicas": {
+          "minimum": 0,
+          "title": "Ready Replicas",
+          "type": "integer"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "StateSnapshot",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "resource": {
+          "$ref": "#/$defs/ResourceRef"
+        },
+        "resource_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Resource Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "resource",
+        "identity",
+        "resource_version",
+        "generation",
+        "observed_generation",
+        "desired_replicas",
+        "ready_replicas"
+      ],
+      "title": "StateSnapshot",
+      "type": "object"
+    },
+    "WitnessPrediction": {
+      "additionalProperties": false,
+      "properties": {
+        "example_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Example Id",
+          "type": "string"
+        },
+        "partition_id": {
+          "pattern": "^part-[0-9a-f]{32}$",
+          "title": "Partition Id",
+          "type": "string"
+        },
+        "partition_role": {
+          "const": "witness",
+          "title": "Partition Role",
+          "type": "string"
+        },
+        "predicted_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Predicted Seconds"
+        },
+        "target_seconds": {
+          "minimum": 0,
+          "title": "Target Seconds",
+          "type": "number"
+        }
+      },
+      "required": [
+        "partition_id",
+        "partition_role",
+        "example_id",
+        "target_seconds",
+        "predicted_seconds"
+      ],
+      "title": "WitnessPrediction",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "context": {
+      "$ref": "#/$defs/EpisodeContext"
+    },
+    "ends_at": {
+      "format": "date-time",
+      "title": "Ends At",
+      "type": "string"
+    },
+    "expected_state": {
+      "$ref": "#/$defs/StateSnapshot"
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/ProbeObservation"
+      },
+      "maxItems": 10000,
+      "title": "Observations",
+      "type": "array"
+    },
+    "offered_rate_rps": {
+      "minimum": 0,
+      "title": "Offered Rate Rps",
+      "type": "number"
+    },
+    "offered_requests": {
+      "minimum": 0,
+      "title": "Offered Requests",
+      "type": "integer"
+    },
+    "record_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Record Id",
+      "type": "string"
+    },
+    "record_type": {
+      "const": "ProbeWindow",
+      "title": "Record Type",
+      "type": "string"
+    },
+    "resource": {
+      "$ref": "#/$defs/ResourceRef"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Source",
+      "type": "string"
+    },
+    "starts_at": {
+      "format": "date-time",
+      "title": "Starts At",
+      "type": "string"
+    },
+    "synthetic": {
+      "title": "Synthetic",
+      "type": "boolean"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "window_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Window Id",
+      "type": "string"
+    },
+    "witness_partition": {
+      "$ref": "#/$defs/DatasetPartition"
+    }
+  },
+  "required": [
+    "schema_version",
+    "record_id",
+    "context",
+    "timestamp",
+    "source",
+    "synthetic",
+    "record_type",
+    "window_id",
+    "resource",
+    "starts_at",
+    "ends_at",
+    "offered_requests",
+    "offered_rate_rps",
+    "witness_partition",
+    "expected_state",
+    "observations"
+  ],
+  "title": "ProbeWindow",
+  "type": "object"
+}

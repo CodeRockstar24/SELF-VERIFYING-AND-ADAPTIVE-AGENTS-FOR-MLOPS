@@ -1,0 +1,73 @@
+{
+  "context": {
+    "experiment_arm": "B3",
+    "incident_id": "inc-synthetic-001",
+    "scenario_id": "scenario-synthetic-001",
+    "workload_seed": 42
+  },
+  "evidence": [
+    {
+      "content_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+      "context": {
+        "experiment_arm": "B3",
+        "incident_id": "inc-synthetic-001",
+        "scenario_id": "scenario-synthetic-001",
+        "workload_seed": 42
+      },
+      "evidence_id": "ev-0123456789abcdef0123456789abcdef",
+      "kind": "METRICS",
+      "observed_at": "2026-12-01T19:59:58Z",
+      "record_id": "evidence-record",
+      "record_type": "EvidenceReference",
+      "schema_version": "1.0.0",
+      "source": "synthetic-telemetry",
+      "synthetic": true,
+      "timestamp": "2026-12-01T20:00:00Z",
+      "visibility": "diagnostic"
+    }
+  ],
+  "observed_state": {
+    "context": {
+      "experiment_arm": "B3",
+      "incident_id": "inc-synthetic-001",
+      "scenario_id": "scenario-synthetic-001",
+      "workload_seed": 42
+    },
+    "desired_replicas": 2,
+    "generation": 10,
+    "identity": {
+      "configuration_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "feature_schema_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "model_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "observed_generation": 10,
+    "ready_replicas": 2,
+    "record_id": "state-before",
+    "record_type": "StateSnapshot",
+    "resource": {
+      "kind": "Deployment",
+      "name": "taxi-inference",
+      "namespace": "verimlops-research"
+    },
+    "resource_version": "rv-10",
+    "schema_version": "1.0.0",
+    "source": "synthetic-member3",
+    "synthetic": true,
+    "timestamp": "2026-12-01T20:00:00Z"
+  },
+  "record_id": "incident-bundle",
+  "record_type": "IncidentBundle",
+  "resource": {
+    "kind": "Deployment",
+    "name": "taxi-inference",
+    "namespace": "verimlops-research"
+  },
+  "schema_version": "1.0.0",
+  "source": "synthetic-member3",
+  "symptoms": [
+    "PREDICTION_ANOMALY"
+  ],
+  "synthetic": true,
+  "timestamp": "2026-12-01T20:00:00Z"
+}

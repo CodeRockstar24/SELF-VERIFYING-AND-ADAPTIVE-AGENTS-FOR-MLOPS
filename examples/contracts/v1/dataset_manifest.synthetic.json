@@ -1,0 +1,57 @@
+{
+  "context": {
+    "experiment_arm": "B3",
+    "incident_id": "inc-synthetic-001",
+    "scenario_id": "scenario-synthetic-001",
+    "workload_seed": 42
+  },
+  "dataset_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "partitions": [
+    {
+      "ends_at": "2025-02-01T00:00:00Z",
+      "manifest_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+      "partition_id": "part-00000000000000000000000000000001",
+      "role": "training",
+      "row_count": 1000,
+      "starts_at": "2025-01-01T00:00:00Z",
+      "target": "trip_duration",
+      "unit": "seconds"
+    },
+    {
+      "ends_at": "2025-03-01T00:00:00Z",
+      "manifest_digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+      "partition_id": "part-00000000000000000000000000000002",
+      "role": "calibration",
+      "row_count": 1000,
+      "starts_at": "2025-02-01T00:00:00Z",
+      "target": "trip_duration",
+      "unit": "seconds"
+    },
+    {
+      "ends_at": "2025-04-01T00:00:00Z",
+      "manifest_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+      "partition_id": "part-00000000000000000000000000000003",
+      "role": "witness",
+      "row_count": 1000,
+      "starts_at": "2025-03-01T00:00:00Z",
+      "target": "trip_duration",
+      "unit": "seconds"
+    },
+    {
+      "ends_at": "2025-05-01T00:00:00Z",
+      "manifest_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "partition_id": "part-00000000000000000000000000000004",
+      "role": "audit",
+      "row_count": 1000,
+      "starts_at": "2025-04-01T00:00:00Z",
+      "target": "trip_duration",
+      "unit": "seconds"
+    }
+  ],
+  "record_id": "dataset-manifest",
+  "record_type": "DatasetManifest",
+  "schema_version": "1.0.0",
+  "source": "synthetic-member3",
+  "synthetic": true,
+  "timestamp": "2026-12-01T20:00:00Z"
+}

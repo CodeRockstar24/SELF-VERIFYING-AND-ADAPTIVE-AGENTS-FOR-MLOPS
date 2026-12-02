@@ -1,0 +1,58 @@
+\section{Methodology}
+\label{sec:methodology}
+
+VeriMLOps separates historical failure localization from live MLOps remediation.
+The former ranks faulty entities and is evaluated with Recall@$k$ and MRR. The
+latter injects controlled faults into a taxi-duration regression service and
+measures whether bounded actions restore both service health and predictive
+quality. Localization evidence alone is not recovery evidence.
+
+\subsection{Trust and control boundary}
+The LLM proposer is not trusted to authorize an action or judge its outcome. It
+emits a versioned proposal from a closed vocabulary. A deterministic controller
+checks namespace, resource, immutable target digests, checkpoint preconditions,
+deadline, and retry bounds. Before execution it writes durable intent under an
+idempotency key and holds a resource lease. The restricted executor must enforce
+the same constraints at the Kubernetes boundary.
+
+\subsection{Independent verification}
+For probe window $W$, the gate is
+\begin{equation}
+G(W)=F(W)\land S(W)\land L(W)\land E(W)\land T(W)\land Q(W),
+\end{equation}
+where the terms represent freshness, desired state, latency, errors, throughput,
+and regression quality. A measured violation is \textsc{Fail}; incomplete, stale,
+or uncalibrated evidence is \textsc{Inconclusive}; and only all passing gates yield
+\textsc{Pass}. For labels $y_i$ and predictions $\hat{y}_i$,
+\begin{equation}
+\mathrm{MAE}=n^{-1}\sum_i |y_i-\hat{y}_i|,\quad
+\mathrm{RMSE}=\sqrt{n^{-1}\sum_i(y_i-\hat{y}_i)^2}.
+\end{equation}
+Recovery requires non-overlapping passing windows and a fresh soak summary for one
+incident, run, and resource. Thresholds are calibrated on a clean split and frozen
+before evaluation.
+
+\subsection{Compensation}
+If an applied repair fails or is inconclusive, the controller constructs a policy-
+checked compensation action from the immutable known-good checkpoint. It executes
+the action once, reconciles the resulting identity, and independently verifies the
+fallback. Restored identity without healthy evidence is reported as restored
+configuration, not recovery.
+
+\subsection{Experimental design and analysis}
+Scenarios form matched blocks by fault family, severity, and workload seed. Arms
+range from no remediation and direct execution through policy-only controls to the
+full verifier and compensation architecture. Arm order is randomized within block;
+operator cleanup is never counted as autonomous recovery. Primary outcomes are
+verified recovery rate, false-acceptance rate, and restricted mean recovery time
+at a fixed horizon. Paired differences and matched-scenario bootstrap confidence
+intervals are reported with exact numerators, denominators, seeds, failures, and
+exclusions. The current matrix is a proposed run budget, not an experimental
+result.
+
+\subsection{Validity and reproducibility}
+Strict schemas, frozen YAML policies, dependency locks, JSONL replay, and synthetic
+fixtures support reproduction. Local tests establish software behavior only. Live
+Kubernetes recovery, quality preservation, and comparative superiority remain to
+be measured on the isolated team testbed.
+

@@ -1,0 +1,190 @@
+{
+  "$defs": {
+    "EpisodeContext": {
+      "additionalProperties": false,
+      "properties": {
+        "experiment_arm": {
+          "enum": [
+            "B0",
+            "B1",
+            "B2",
+            "B3",
+            "B4",
+            "A1",
+            "A2",
+            "A3",
+            "TRACK_A"
+          ],
+          "title": "Experiment Arm",
+          "type": "string"
+        },
+        "incident_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "scenario_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "workload_seed": {
+          "minimum": 0,
+          "title": "Workload Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "incident_id",
+        "scenario_id",
+        "experiment_arm",
+        "workload_seed"
+      ],
+      "title": "EpisodeContext",
+      "type": "object"
+    },
+    "ResourceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "Deployment",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+          "title": "Name",
+          "type": "string"
+        },
+        "namespace": {
+          "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+          "title": "Namespace",
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "kind",
+        "name"
+      ],
+      "title": "ResourceRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "arm": {
+      "enum": [
+        "B0",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "A1",
+        "A2",
+        "A3",
+        "TRACK_A"
+      ],
+      "title": "Arm",
+      "type": "string"
+    },
+    "configuration_digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Configuration Digest",
+      "type": "string"
+    },
+    "context": {
+      "$ref": "#/$defs/EpisodeContext"
+    },
+    "dataset_manifest_digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Dataset Manifest Digest",
+      "type": "string"
+    },
+    "deadline_seconds": {
+      "exclusiveMinimum": 0,
+      "title": "Deadline Seconds",
+      "type": "integer"
+    },
+    "fault_family": {
+      "enum": [
+        "WRONG_MODEL",
+        "FEATURE_MISMATCH",
+        "DEPENDENCY_OUTAGE",
+        "INFERENCE_LATENCY",
+        "RESOURCE_PRESSURE",
+        "TRAINING_CONFIGURATION",
+        "BAD_MODEL_PROMOTION",
+        "DEPLOYMENT_CONFIGURATION",
+        "HEALTHY_CONTROL"
+      ],
+      "title": "Fault Family",
+      "type": "string"
+    },
+    "model_digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Model Digest",
+      "type": "string"
+    },
+    "record_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Record Id",
+      "type": "string"
+    },
+    "record_type": {
+      "const": "ExperimentScenario",
+      "title": "Record Type",
+      "type": "string"
+    },
+    "resource": {
+      "$ref": "#/$defs/ResourceRef"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "LOW",
+        "HIGH",
+        "NONE"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "source": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Source",
+      "type": "string"
+    },
+    "synthetic": {
+      "title": "Synthetic",
+      "type": "boolean"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "record_id",
+    "context",
+    "timestamp",
+    "source",
+    "synthetic",
+    "record_type",
+    "fault_family",
+    "severity",
+    "arm",
+    "resource",
+    "dataset_manifest_digest",
+    "model_digest",
+    "configuration_digest",
+    "deadline_seconds"
+  ],
+  "title": "ExperimentScenario",
+  "type": "object"
+}
