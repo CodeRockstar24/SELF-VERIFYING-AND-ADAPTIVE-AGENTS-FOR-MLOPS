@@ -1,0 +1,28 @@
+Please read the following root trace and identify corresponding root cause service.
+            A possible approach is to recursively search for the traces you suspect have issues, and combine with metrics data to confirm the root cause.         timestamp      cmdb_id           span_id                          trace_id  duration  type status_code              operation_name parent_span
+236  1647783556024  frontend2-0  b988cc611d902bb4  5669f84e808ee734392bdc82e3ba0a04     49331  http          13  hipstershop.Frontend/Recv.         NaN
+
+```json
+{
+  "action": "search_traces",
+  "input": "{\"parent_span_id\": \"b988cc611d902bb4\"}"]
+}
+```
+[{"cmdb_id":"frontend2-0","duration":2130,"operation_name":"hipstershop.CartService/GetCart","parent_span":"b988cc611d902bb4","span_id":"5c31897a39dcedda","status_code":"14","timestamp":1647783556067,"trace_id":"5669f84e808ee734392bdc82e3ba0a04","type":"rpc"},{"cmdb_id":"frontend2-0","duration":41571,"operation_name":"hipstershop.CurrencyService/GetSupportedCurrencies","parent_span":"b988cc611d902bb4","span_id":"94b25c637ae7b288","status_code":"0","timestamp":1647783556024,"trace_id":"5669f84e808ee734392bdc82e3ba0a04","type":"rpc"},{"cmdb_id":"frontend2-0","duration":1813,"operation_name":"hipstershop.ProductCatalogService/ListProducts","parent_span":"b988cc611d902bb4","span_id":"b6b765d39187f725","status_code":"0","timestamp":1647783556065,"trace_id":"5669f84e808ee734392bdc82e3ba0a04","type":"rpc"}]
+
+Please continue to further identify the root cause service.
+                        You may use the provided tools or choose not to.
+                        If you use the trace tool, we often find that the root cause originates from a specific downstream trace.
+                        If you have already define the root cause service, just call the print_result function.
+                                    
+[{"name": "print_results", "arguments": "{\"root_causes\": [{\"timestamp\": \"1647783556024\"}, {\"node\": \"frontend2-0\"}, {\"service\": \"CurrencyService\"}, {\"pod\": \"currencyservice-0\"}, {\"service\": \"CartService\"}]}"}]</tool_call>
+
+We think it's better to inspect more deeper into the trace tree. So, even you have already define the root cause service, you must use the following tool to inspect more deeper to confirm that there are no deeper root cause.
+                                    
+[{"name": "search_traces", "arguments": "{\"parent_span_id\": \"94b25c637ae7b288\"}"}]</tool_call>
+
+Please rethink the above think process and return the correct root cause and reason by the print_result function.
+
+            
+[{"name": "print_results", "arguments": "{\"root_causes\": [{\"service\": \"CurrencyService\"}, {\"pod\": \"currencyservice-0\"}, {\"service\": \"CartService\"}]}"}]</tool_call>
+
