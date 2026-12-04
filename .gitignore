@@ -71,3 +71,6 @@ checkpoints/
 /load_testing/private/
 
 .DS_Store
+
+# Member 4 API credentials
+api.env
