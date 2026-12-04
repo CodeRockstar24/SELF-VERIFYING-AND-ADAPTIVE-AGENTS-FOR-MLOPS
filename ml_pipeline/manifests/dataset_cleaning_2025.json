@@ -1,0 +1,37 @@
+{
+    "dataset": "NYC Yellow Taxi Trip Records",
+    "year": 2025,
+    "cleaned_at": "2026-12-03T03:59:32.158207+00:00",
+    "source_checksums_verified": true,
+    "original_rows": 48722602,
+    "invalid_rows_removed": 546333,
+    "duplicate_rows_removed": 1,
+    "total_rows_removed": 546334,
+    "cleaned_rows": 48176268,
+    "retention_percentage": 98.87868468108498,
+    "cleaning_rules": [
+        "Require non-null pickup timestamp",
+        "Require non-null dropoff timestamp",
+        "Require non-null pickup location",
+        "Require positive trip duration",
+        "Require pickup date within 2025",
+        "Remove exact duplicates across all files",
+        "Retain nonpositive trip distances",
+        "No upper trip duration cutoff applied"
+    ],
+    "target": {
+        "name": "trip_duration_seconds",
+        "unit": "seconds",
+        "minimum": 1.0,
+        "maximum": 892846.0,
+        "mean": 1053.2997028329385,
+        "approximate_median": 817.6019563123226,
+        "approximate_p95": 2617.9355697851606,
+        "approximate_p99": 4271.298482613765
+    },
+    "output": {
+        "filename": "yellow_taxi_2025_clean.parquet",
+        "size_bytes": 827981773,
+        "sha256": "e9ff1233bfd864cd75488a1e64f70aeed4c7211ee8fcf7ecbe30550e91ad728a"
+    }
+}

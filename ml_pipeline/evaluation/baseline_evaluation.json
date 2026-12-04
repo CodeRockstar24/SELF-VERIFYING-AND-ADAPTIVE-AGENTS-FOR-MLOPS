@@ -1,0 +1,36 @@
+{
+    "model": "baseline",
+    "created_at": "2026-12-03T04:12:28.326628+00:00",
+    "training_rows": 31255400,
+    "training_feature_groups": 283449,
+    "training_strategy": "weighted_feature_group_means",
+    "sampling_applied": false,
+    "features": [
+        "pickup_hour",
+        "pickup_day_of_week",
+        "pickup_month",
+        "pickup_location_id",
+        "is_weekend"
+    ],
+    "target": "trip_duration_seconds",
+    "parameters": {
+        "strategy": "weighted_training_mean"
+    },
+    "metrics": {
+        "evaluation_rows": 4193840,
+        "mae_seconds": 618.5923263133266,
+        "rmse_seconds": 1698.0820006925308,
+        "approximate_p95_absolute_error_seconds": 1821.474788017563
+    },
+    "preparation_runtime_seconds": 1.130315601999996,
+    "training_and_save_runtime_seconds": 0.004466866000001346,
+    "training_partition_sha256": "cef1594244e2ebcf141f2895b8013566941025f1a05750f81801008f18ad04a6",
+    "calibration_partition_sha256": "287912035ee0accacc2e43a44edb0d7bf79ea6e6785443e819fa2fdb0eb6fd3d",
+    "feature_schema_sha256": "85174b5167f1832a420f1e304ff4370b07754c54f2802cb17e32cdf25001931a",
+    "model_artifact": {
+        "filename": "baseline.json",
+        "size_bytes": 86,
+        "sha256": "58843ff55822aa9ec8a9ff021540aa67155a7903bbdd4c6e262c413b91e77551"
+    },
+    "mlflow_run_id": "4801c71fe1c84abead74f4b146340c69"
+}

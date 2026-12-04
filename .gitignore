@@ -45,3 +45,29 @@ checkpoints/
 *.ckpt
 *.pem
 *.key
+# Member 3 - MLOps local data and artifacts
+/ml_pipeline/data/
+/ml_pipeline/models/
+
+# MLflow local storage
+/mlruns/
+/mlartifacts/
+/ml_pipeline/mlruns/
+/ml_pipeline/mlartifacts/
+
+# Local databases
+/ml_pipeline/*.db
+/ml_pipeline/*.duckdb
+/ml_pipeline/*.sqlite
+
+# Local credentials
+.env
+.env.*
+!.env.example
+
+# PyCharm local settings
+/.idea/
+
+/load_testing/private/
+
+.DS_Store

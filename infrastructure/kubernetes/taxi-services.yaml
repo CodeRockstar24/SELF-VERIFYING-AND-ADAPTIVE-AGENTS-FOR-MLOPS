@@ -1,0 +1,192 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taxi-features
+  namespace: verimlops-research
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: taxi-features
+  template:
+    metadata:
+      labels:
+        app: taxi-features
+    spec:
+      containers:
+        - name: taxi-features
+          image: verimlops-serving:v2
+          imagePullPolicy: Never
+          command: ["python", "-m", "uvicorn"]
+          args:
+            - "app:app"
+            - "--app-dir"
+            - "/app/taxi-features"
+            - "--host"
+            - "0.0.0.0"
+            - "--port"
+            - "8000"
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: taxi-features
+  namespace: verimlops-research
+spec:
+  selector:
+    app: taxi-features
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taxi-inference
+  namespace: verimlops-research
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: taxi-inference
+  template:
+    metadata:
+      labels:
+        app: taxi-inference
+    spec:
+      containers:
+        - name: taxi-inference
+          image: verimlops-serving:v2
+          imagePullPolicy: Never
+          command: ["python", "-m", "uvicorn"]
+          args:
+            - "app:app"
+            - "--app-dir"
+            - "/app/taxi-inference"
+            - "--host"
+            - "0.0.0.0"
+            - "--port"
+            - "8000"
+          env:
+            - name: ACTIVE_MODEL
+              value: "xgboost"
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "768Mi"
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: taxi-inference
+  namespace: verimlops-research
+spec:
+  selector:
+    app: taxi-inference
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taxi-api
+  namespace: verimlops-research
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: taxi-api
+  template:
+    metadata:
+      labels:
+        app: taxi-api
+    spec:
+      containers:
+        - name: taxi-api
+          image: verimlops-serving:v2
+          imagePullPolicy: Never
+          command: ["python", "-m", "uvicorn"]
+          args:
+            - "app:app"
+            - "--app-dir"
+            - "/app/taxi-api"
+            - "--host"
+            - "0.0.0.0"
+            - "--port"
+            - "8000"
+          env:
+            - name: FEATURE_URL
+              value: "http://taxi-features:8000"
+            - name: INFERENCE_URL
+              value: "http://taxi-inference:8000"
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: taxi-api
+  namespace: verimlops-research
+spec:
+  selector:
+    app: taxi-api
+  ports:
+    - port: 8000
+      targetPort: 8000

@@ -1,0 +1,11 @@
+data/
+models/
+mlruns/
+mlartifacts/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.duckdb
+*.db
+.env
+.env.*
