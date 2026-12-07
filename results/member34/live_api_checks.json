@@ -1,0 +1,41 @@
+[
+  {
+    "provider": "OpenAI",
+    "mode": "LIVE",
+    "evidence_provenance": "SYNTHETIC",
+    "benchmark_eligible": false,
+    "configured_model": "gpt-4.1-mini",
+    "status": "PASS",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "diagnosis": {
+      "component": "demo-predictor",
+      "likely_cause": "The increase in prediction Mean Absolute Error (MAE) from 25 to 110 seconds following the serving model revision indicates a degradation in the prediction quality of the demo-predictor component. Given that the HTTP request failure rate remained at 0 percent, the HTTP success level is unaffected and does not explain this change. Therefore, the likely cause is that the new model revision is performing poorly in predictions despite the service handling requests successfully.",
+      "evidence_ids": [
+        "A"
+      ]
+    },
+    "input_tokens": 146,
+    "output_tokens": 107,
+    "elapsed_ms": 3250.83
+  },
+  {
+    "provider": "Claude",
+    "mode": "LIVE",
+    "evidence_provenance": "SYNTHETIC",
+    "benchmark_eligible": false,
+    "configured_model": "claude-haiku-4-5-20251001",
+    "status": "PASS",
+    "model": "claude-haiku-4-5-20251001",
+    "diagnosis": {
+      "component": "demo-predictor",
+      "likely_cause": "serving model revision introduced significant prediction quality degradation, causing mean absolute error to increase from 25 to 110 seconds while HTTP request success remained unaffected",
+      "evidence_ids": [
+        "A",
+        "B"
+      ]
+    },
+    "input_tokens": 331,
+    "output_tokens": 59,
+    "elapsed_ms": 3704.0
+  }
+]

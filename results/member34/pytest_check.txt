@@ -1,0 +1,4 @@
+python -m pytest -q tests member4/tests
+Exit code: 0
+...................................................................      [100%]
+67 passed in 5.34s

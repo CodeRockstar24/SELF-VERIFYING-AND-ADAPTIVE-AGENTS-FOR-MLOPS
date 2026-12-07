@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "record_id": "proposal-1d000f076a64563a71c35e678ca9ab0b",
+  "context": {
+    "incident_id": "inc-synthetic-001",
+    "scenario_id": "scenario-synthetic-001",
+    "experiment_arm": "B3",
+    "workload_seed": 42
+  },
+  "timestamp": "2026-12-01T20:00:00Z",
+  "source": "member4",
+  "synthetic": true,
+  "record_type": "ActionProposal",
+  "action_id": "action-26205ce05337ee03c54166be6cd361c5",
+  "proposer_id": "member4-reciprocal-rank",
+  "idempotency_key": "idem-26205ce05337ee03c54166be6cd361c5",
+  "attempt": 1,
+  "action": {
+    "target": {
+      "namespace": "verimlops-research",
+      "kind": "Deployment",
+      "name": "taxi-inference"
+    },
+    "expected_identity": {
+      "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "model_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "feature_schema_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "configuration_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    "action_type": "ROUTE_TO_APPROVED_MODEL_REVISION",
+    "desired_identity": {
+      "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "model_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "feature_schema_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "configuration_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    }
+  },
+  "evidence_ids": [
+    "ev-0123456789abcdef0123456789abcdef"
+  ],
+  "rationale": "Synthetic example ranks the deployment for a model revision change."
+}

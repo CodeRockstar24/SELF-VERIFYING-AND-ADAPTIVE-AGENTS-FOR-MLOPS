@@ -1,0 +1,435 @@
+{
+  "run_id": "adc1baaa-6154-401b-a47a-eaec6596f0c0",
+  "incident_id": "rollback-8db09cac184b422f",
+  "action_id": "action-8db09cac184b422f",
+  "synthetic": false,
+  "dry_run": false,
+  "started_at": "2026-12-07T15:27:40.676851+00:00",
+  "incident_started_at": "2026-12-07T15:27:40.676658+00:00",
+  "policy_status": "APPROVED",
+  "execution_status": "APPLIED",
+  "mutation_state": "APPLIED",
+  "configuration_restored": true,
+  "service_verified": false,
+  "formal_verification_status": "FAIL",
+  "status": "RESTORED_CONFIGURATION",
+  "reason_codes": [
+    "RECOVERY_VERIFICATION_FAILED",
+    "FALLBACK_NOT_VERIFIED"
+  ],
+  "operational_status": "FAIL",
+  "verification_report": "verification/verification_report.json",
+  "elapsed_seconds": 510.549183,
+  "fallback_policy_status": "APPROVED",
+  "fallback_execution_status": "APPLIED",
+  "fallback_checkpoint_restored": true,
+  "fallback_formal_verification_status": "FAIL",
+  "fallback_verification_report": "fallback/verification/verification_report.json",
+  "finished_at": "2026-12-07T15:36:11.225842+00:00",
+  "experiment": "CONTROLLED_LOCAL_ROLLBACK",
+  "llm_used": false,
+  "evidence": {
+    "primary": {
+      "execution_status": "APPLIED",
+      "verification_status": "FAIL",
+      "gates": [
+        {
+          "gate": "FRESHNESS",
+          "status": "FAIL",
+          "reason_codes": [
+            "SUSTAINED_GATE_FAILED"
+          ]
+        }
+      ],
+      "windows": [
+        {
+          "name": "window_1",
+          "offered_requests": 202,
+          "successful_requests": 202,
+          "error_rate": 0.0,
+          "p95_latency_ms": 767.90279999841,
+          "mae_seconds": 517.0073118304263,
+          "rmse_seconds": 776.0923610548089,
+          "successful_throughput_rps": 3.3398701646970688,
+          "independent_status": "FAIL",
+          "independent_gates": [
+            {
+              "gate": "FRESHNESS",
+              "status": "PASS",
+              "reason_codes": [
+                "EVIDENCE_FRESH"
+              ]
+            },
+            {
+              "gate": "STATE",
+              "status": "PASS",
+              "reason_codes": [
+                "STATE_MATCH"
+              ]
+            },
+            {
+              "gate": "WORKLOAD",
+              "status": "PASS",
+              "reason_codes": [
+                "WORKLOAD_SUFFICIENT"
+              ]
+            },
+            {
+              "gate": "ERRORS",
+              "status": "PASS",
+              "reason_codes": [
+                "ERROR_RATE_ACCEPTABLE"
+              ]
+            },
+            {
+              "gate": "LATENCY",
+              "status": "FAIL",
+              "reason_codes": [
+                "P95_LATENCY_EXCEEDED"
+              ]
+            },
+            {
+              "gate": "THROUGHPUT",
+              "status": "PASS",
+              "reason_codes": [
+                "THROUGHPUT_ACCEPTABLE"
+              ]
+            },
+            {
+              "gate": "QUALITY",
+              "status": "PASS",
+              "reason_codes": [
+                "REGRESSION_QUALITY_ACCEPTABLE"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "window_2",
+          "offered_requests": 202,
+          "successful_requests": 202,
+          "error_rate": 0.0,
+          "p95_latency_ms": 767.6785000003292,
+          "mae_seconds": 517.0073118304263,
+          "rmse_seconds": 776.0923610548089,
+          "successful_throughput_rps": 3.3403132375429325,
+          "independent_status": "FAIL",
+          "independent_gates": [
+            {
+              "gate": "FRESHNESS",
+              "status": "PASS",
+              "reason_codes": [
+                "EVIDENCE_FRESH"
+              ]
+            },
+            {
+              "gate": "STATE",
+              "status": "PASS",
+              "reason_codes": [
+                "STATE_MATCH"
+              ]
+            },
+            {
+              "gate": "WORKLOAD",
+              "status": "PASS",
+              "reason_codes": [
+                "WORKLOAD_SUFFICIENT"
+              ]
+            },
+            {
+              "gate": "ERRORS",
+              "status": "PASS",
+              "reason_codes": [
+                "ERROR_RATE_ACCEPTABLE"
+              ]
+            },
+            {
+              "gate": "LATENCY",
+              "status": "FAIL",
+              "reason_codes": [
+                "P95_LATENCY_EXCEEDED"
+              ]
+            },
+            {
+              "gate": "THROUGHPUT",
+              "status": "PASS",
+              "reason_codes": [
+                "THROUGHPUT_ACCEPTABLE"
+              ]
+            },
+            {
+              "gate": "QUALITY",
+              "status": "PASS",
+              "reason_codes": [
+                "REGRESSION_QUALITY_ACCEPTABLE"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "soak",
+          "offered_requests": 402,
+          "successful_requests": 402,
+          "error_rate": 0.0,
+          "p95_latency_ms": 767.6734999986365,
+          "mae_seconds": 557.7140900721005,
+          "rmse_seconds": 848.6559118627492,
+          "successful_throughput_rps": 3.3367578401575613,
+          "independent_status": "FAIL",
+          "independent_gates": [
+            {
+              "gate": "FRESHNESS",
+              "status": "PASS",
+              "reason_codes": [
+                "EVIDENCE_FRESH"
+              ]
+            },
+            {
+              "gate": "STATE",
+              "status": "PASS",
+              "reason_codes": [
+                "STATE_MATCH"
+              ]
+            },
+            {
+              "gate": "WORKLOAD",
+              "status": "PASS",
+              "reason_codes": [
+                "WORKLOAD_SUFFICIENT"
+              ]
+            },
+            {
+              "gate": "ERRORS",
+              "status": "PASS",
+              "reason_codes": [
+                "ERROR_RATE_ACCEPTABLE"
+              ]
+            },
+            {
+              "gate": "LATENCY",
+              "status": "FAIL",
+              "reason_codes": [
+                "P95_LATENCY_EXCEEDED"
+              ]
+            },
+            {
+              "gate": "THROUGHPUT",
+              "status": "PASS",
+              "reason_codes": [
+                "THROUGHPUT_ACCEPTABLE"
+              ]
+            },
+            {
+              "gate": "QUALITY",
+              "status": "PASS",
+              "reason_codes": [
+                "REGRESSION_QUALITY_ACCEPTABLE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "fallback": {
+      "execution_status": "APPLIED",
+      "verification_status": "FAIL",
+      "gates": [
+        {
+          "gate": "FRESHNESS",
+          "status": "FAIL",
+          "reason_codes": [
+            "SUSTAINED_GATE_FAILED"
+          ]
+        }
+      ],
+      "windows": [
+        {
+          "name": "window_1",
+          "offered_requests": 202,
+          "successful_requests": 184,
+          "error_rate": 0.08910891089108908,
+          "p95_latency_ms": 1039.7048000013456,
+          "mae_seconds": 526.0543206256369,
+          "rmse_seconds": 795.0996150077918,
+          "successful_throughput_rps": 3.0661682559064287,
+          "independent_status": "FAIL",
+          "independent_gates": [
+            {
+              "gate": "FRESHNESS",
+              "status": "PASS",
+              "reason_codes": [
+                "EVIDENCE_FRESH"
+              ]
+            },
+            {
+              "gate": "STATE",
+              "status": "INCONCLUSIVE",
+              "reason_codes": [
+                "NO_SUCCESSFUL_STATE_SAMPLE"
+              ]
+            },
+            {
+              "gate": "WORKLOAD",
+              "status": "PASS",
+              "reason_codes": [
+                "WORKLOAD_SUFFICIENT"
+              ]
+            },
+            {
+              "gate": "ERRORS",
+              "status": "FAIL",
+              "reason_codes": [
+                "ERROR_RATE_EXCEEDED"
+              ]
+            },
+            {
+              "gate": "LATENCY",
+              "status": "FAIL",
+              "reason_codes": [
+                "P95_LATENCY_EXCEEDED"
+              ]
+            },
+            {
+              "gate": "THROUGHPUT",
+              "status": "FAIL",
+              "reason_codes": [
+                "THROUGHPUT_DEGRADED"
+              ]
+            },
+            {
+              "gate": "QUALITY",
+              "status": "INCONCLUSIVE",
+              "reason_codes": [
+                "INSUFFICIENT_DISTINCT_WITNESSES"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "window_2",
+          "offered_requests": 202,
+          "successful_requests": 202,
+          "error_rate": 0.0,
+          "p95_latency_ms": 17.80719999806024,
+          "mae_seconds": 517.0073118304263,
+          "rmse_seconds": 776.0923610548089,
+          "successful_throughput_rps": 3.3664067576222925,
+          "independent_status": "PASS",
+          "independent_gates": [
+            {
+              "gate": "FRESHNESS",
+              "status": "PASS",
+              "reason_codes": [
+                "EVIDENCE_FRESH"
+              ]
+            },
+            {
+              "gate": "STATE",
+              "status": "PASS",
+              "reason_codes": [
+                "STATE_MATCH"
+              ]
+            },
+            {
+              "gate": "WORKLOAD",
+              "status": "PASS",
+              "reason_codes": [
+                "WORKLOAD_SUFFICIENT"
+              ]
+            },
+            {
+              "gate": "ERRORS",
+              "status": "PASS",
+              "reason_codes": [
+                "ERROR_RATE_ACCEPTABLE"
+              ]
+            },
+            {
+              "gate": "LATENCY",
+              "status": "PASS",
+              "reason_codes": [
+                "P95_LATENCY_ACCEPTABLE"
+              ]
+            },
+            {
+              "gate": "THROUGHPUT",
+              "status": "PASS",
+              "reason_codes": [
+                "THROUGHPUT_ACCEPTABLE"
+              ]
+            },
+            {
+              "gate": "QUALITY",
+              "status": "PASS",
+              "reason_codes": [
+                "REGRESSION_QUALITY_ACCEPTABLE"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "soak",
+          "offered_requests": 402,
+          "successful_requests": 402,
+          "error_rate": 0.0,
+          "p95_latency_ms": 17.677499999990687,
+          "mae_seconds": 557.7140900721005,
+          "rmse_seconds": 848.6559118627492,
+          "successful_throughput_rps": 3.3499759080900997,
+          "independent_status": "PASS",
+          "independent_gates": [
+            {
+              "gate": "FRESHNESS",
+              "status": "PASS",
+              "reason_codes": [
+                "EVIDENCE_FRESH"
+              ]
+            },
+            {
+              "gate": "STATE",
+              "status": "PASS",
+              "reason_codes": [
+                "STATE_MATCH"
+              ]
+            },
+            {
+              "gate": "WORKLOAD",
+              "status": "PASS",
+              "reason_codes": [
+                "WORKLOAD_SUFFICIENT"
+              ]
+            },
+            {
+              "gate": "ERRORS",
+              "status": "PASS",
+              "reason_codes": [
+                "ERROR_RATE_ACCEPTABLE"
+              ]
+            },
+            {
+              "gate": "LATENCY",
+              "status": "PASS",
+              "reason_codes": [
+                "P95_LATENCY_ACCEPTABLE"
+              ]
+            },
+            {
+              "gate": "THROUGHPUT",
+              "status": "PASS",
+              "reason_codes": [
+                "THROUGHPUT_ACCEPTABLE"
+              ]
+            },
+            {
+              "gate": "QUALITY",
+              "status": "PASS",
+              "reason_codes": [
+                "REGRESSION_QUALITY_ACCEPTABLE"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "audit": {
+    "schema_version": "1.0.0",
+    "record_id": "final-audit-3427cd91e44e4eeb",
+    "context": {
+      "incident_id": "audit-3427cd91e44e4eeb",
+      "scenario_id": "held-out-december",
+      "experiment_arm": "B0",
+      "workload_seed": 202512
+    },
+    "timestamp": "2026-12-07T17:41:25.378040Z",
+    "source": "independent-evaluator",
+    "synthetic": false,
+    "record_type": "FinalAudit",
+    "partition_id": "audit-2bbafb96100d803da2f5e8161887f63e",
+    "fault_manifest_digest": "sha256:17a1a0347687e673b6119db4131dbf811f9a7e26686002d567afb4e859e1759b",
+    "status": "PASS",
+    "mae_seconds": 536.9891076538693,
+    "reason_codes": [
+      "AUDIT_SERVING_IDENTITY_PASS",
+      "AUDIT_WITNESS_COVERAGE_PASS",
+      "AUDIT_LATENCY_PASS",
+      "AUDIT_QUALITY_PASS"
+    ]
+  },
+  "offered_requests": 402,
+  "successful_requests": 402,
+  "rmse_seconds": 757.2629054804339,
+  "p95_latency_ms": 34.16480000305455,
+  "mae_ceiling_seconds": 571.0,
+  "raw_parquet_sha256": "sha256:eaba7ff61ebb6453fc6f673fda43d621380307f869b768b124992e8486c785e1"
+}

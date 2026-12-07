@@ -1,0 +1,117 @@
+VeriMLOps final local platform state 2026-12-07T07:15:02 Pacific
+Prediction API readiness: ready
+Model: xgboost
+Model digest: sha256:7ddc06f0850f648bcfa90f97054d15049f268f2d606dd43b05e0de45da5eb2cd
+Feature-schema digest: sha256:85174b5167f1832a420f1e304ff4370b07754c54f2802cb17e32cdf25001931a
+Serving pod UID present: True
+Active fault marker: cleared
+NAME                     STATUS   ROLES           AGE     VERSION
+k3d-verimlops-server-0   Ready    control-plane   7h34m   v1.35.5+k3s1
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/grafana          1/1     1            1           7h34m
+deployment.apps/jaeger           1/1     1            1           7h34m
+deployment.apps/mlflow           1/1     1            1           7h30m
+deployment.apps/otel-collector   1/1     1            1           7h34m
+deployment.apps/postgres         1/1     1            1           7h30m
+deployment.apps/prometheus       1/1     1            1           7h34m
+deployment.apps/taxi-api         1/1     1            1           7h32m
+deployment.apps/taxi-features    1/1     1            1           7h32m
+deployment.apps/taxi-inference   1/1     1            1           7h32m
+
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                       AGE
+service/grafana          ClusterIP   10.43.214.247   <none>        3000/TCP                      7h34m
+service/jaeger           ClusterIP   10.43.244.193   <none>        16686/TCP,4317/TCP,4318/TCP   7h34m
+service/mlflow           ClusterIP   10.43.190.78    <none>        5000/TCP                      7h30m
+service/otel-collector   ClusterIP   10.43.39.23     <none>        4317/TCP,4318/TCP,8889/TCP    7h34m
+service/postgres         ClusterIP   10.43.116.142   <none>        5432/TCP                      7h30m
+service/prometheus       ClusterIP   10.43.149.224   <none>        9090/TCP                      7h34m
+service/taxi-api         ClusterIP   10.43.62.60     <none>        8000/TCP                      7h32m
+service/taxi-features    ClusterIP   10.43.148.201   <none>        8000/TCP                      7h32m
+service/taxi-inference   ClusterIP   10.43.47.22     <none>        8000/TCP                      7h32m
+
+NAME                                  READY   STATUS    RESTARTS   AGE
+pod/grafana-6d6d59c476-crrbw          1/1     Running   0          7h34m
+pod/jaeger-77b5788d8b-9dzc4           1/1     Running   0          7h34m
+pod/mlflow-85454b99fb-9sdgj           1/1     Running   0          7h26m
+pod/otel-collector-7cc4bc875c-6xq87   1/1     Running   0          7h34m
+pod/postgres-7c7469b496-r4hk9         1/1     Running   0          7h30m
+pod/prometheus-6587584dfc-49q77       1/1     Running   0          7h34m
+pod/taxi-api-67f6b46c58-rw9jm         1/1     Running   0          7h32m
+pod/taxi-features-7d979fff9f-5plzg    1/1     Running   0          6m6s
+pod/taxi-inference-68c869c6db-tkvhg   1/1     Running   0          4m38s
+Name:                   taxi-inference
+Namespace:              verimlops-research
+CreationTimestamp:      Sun, 06 Dec 2026 23:42:51 -0800
+Labels:                 <none>
+Annotations:            deployment.kubernetes.io/revision: 14
+Selector:               app=taxi-inference
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app=taxi-inference
+  Containers:
+   taxi-inference:
+    Image:      verimlops-serving:verified-local
+    Port:       8000/TCP
+    Host Port:  0/TCP
+    Command:
+      python
+      -m
+      uvicorn
+    Args:
+      app:app
+      --app-dir
+      /app/taxi-inference
+      --host
+      0.0.0.0
+      --port
+      8000
+    Limits:
+      cpu:     1
+      memory:  768Mi
+    Requests:
+      cpu:      200m
+      memory:   256Mi
+    Liveness:   http-get http://:8000/health/live delay=15s timeout=1s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:8000/health/ready delay=5s timeout=1s period=5s #success=1 #failure=3
+    Environment:
+      ACTIVE_MODEL:     xgboost
+      SERVING_POD_UID:   (v1:metadata.uid)
+    Mounts:             <none>
+  Volumes:              <none>
+  Node-Selectors:       <none>
+  Tolerations:          <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  taxi-inference-67577b7ff (0/0 replicas created), taxi-inference-5fdcf6cf5b (0/0 replicas created), taxi-inference-764b4498c (0/0 replicas created), taxi-inference-5794b9f89f (0/0 replicas created)
+NewReplicaSet:   taxi-inference-68c869c6db (1/1 replicas created)
+Events:
+  Type    Reason             Age                    From                   Message
+  ----    ------             ----                   ----                   -------
+  Normal  ScalingReplicaSet  20m (x4 over 7h10m)    deployment-controller  Scaled down replica set taxi-inference-67577b7ff from 1 to 0
+  Normal  ScalingReplicaSet  14m                    deployment-controller  Scaled up replica set taxi-inference-764b4498c from 0 to 1
+  Normal  ScalingReplicaSet  13m                    deployment-controller  Scaled down replica set taxi-inference-764b4498c from 1 to 0
+  Normal  ScalingReplicaSet  5m56s (x2 over 9m7s)   deployment-controller  Scaled up replica set taxi-inference-5794b9f89f from 0 to 1
+  Normal  ScalingReplicaSet  5m49s (x3 over 14m)    deployment-controller  Scaled down replica set taxi-inference-68c869c6db from 1 to 0
+  Normal  ScalingReplicaSet  4m38s (x4 over 20m)    deployment-controller  Scaled up replica set taxi-inference-68c869c6db from 0 to 1
+  Normal  ScalingReplicaSet  4m31s (x2 over 7m43s)  deployment-controller  Scaled down replica set taxi-inference-5794b9f89f from 1 to 0
+INFO:     10.42.0.6:58538 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     10.42.0.1:46302 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.42.0.11:37590 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.42.0.1:46318 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.42.0.1:46328 - "GET /health/live HTTP/1.1" 200 OK
+INFO:     10.42.0.11:37596 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.42.0.1:45250 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.42.0.11:54384 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.42.0.6:33636 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     10.42.0.11:54394 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.42.0.11:54398 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.42.0.11:54414 - "GET /version HTTP/1.1" 200 OK
+INFO:     10.42.0.1:45264 - "GET /health/ready HTTP/1.1" 200 OK
+Local integration commit:
+303c82e Retry transient service identity reads during verification

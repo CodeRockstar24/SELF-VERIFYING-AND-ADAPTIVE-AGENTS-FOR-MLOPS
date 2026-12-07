@@ -1,0 +1,255 @@
+{
+  "incident_id": "local-episode-c85cba5ed4b6427b",
+  "fault": "INFERENCE_LATENCY",
+  "mode": "LIVE",
+  "provider": "llama-local",
+  "stage": "LOCAL_KUBERNETES_PILOT",
+  "seed": 101,
+  "healthy": {
+    "started_at": "2026-12-07T14:59:22.862378+00:00",
+    "finished_at": "2026-12-07T15:00:22.874638+00:00",
+    "offered_requests": 202,
+    "successful_requests": 202,
+    "error_rate": 0.0,
+    "successful_throughput_rps": 3.3659796141274247,
+    "p95_latency_ms": 16.896000000997446,
+    "mae_seconds": 517.0073118304263,
+    "rmse_seconds": 776.0923610548089
+  },
+  "status": "UNRESOLVED",
+  "calibration": {
+    "method": "September 2025 disjoint calibration split; P95 of 2000 bootstrap means of 200 errors plus 10% margin.",
+    "seed": 301,
+    "calibration_size": 400,
+    "absolute_mae_ceiling_seconds": 571,
+    "maximum_relative_mae_degradation": 0.1,
+    "mae_seconds": 461.0755364990234,
+    "rmse_seconds": 652.5235839630244,
+    "source": "NYC TLC September 2025 Yellow Taxi Trip Records",
+    "source_sha256": "cd39b9901f01d1fd752d45cbaec91ee5f68c4dddf9e261e938c1dbab404644c7",
+    "witness_sha256": "ed498b91ea228a954f2cb64fe90c0c5b0604892a118c670022249d377359b73c",
+    "scope": "Local pilot config. No audit records used."
+  },
+  "arm_mapping": "Deadline mapping B4=Llama, local pilot only.",
+  "incident_started_at": "2026-12-07T15:05:55.869372+00:00",
+  "faulty": {
+    "started_at": "2026-12-07T15:06:05.367041+00:00",
+    "finished_at": "2026-12-07T15:07:05.844474+00:00",
+    "offered_requests": 202,
+    "successful_requests": 202,
+    "error_rate": 0.0,
+    "successful_throughput_rps": 3.3400894800380634,
+    "p95_latency_ms": 767.0577000026242,
+    "mae_seconds": 517.0073118304263,
+    "rmse_seconds": 776.0923610548089
+  },
+  "ranked_diagnosis": {
+    "schema_version": "1.0.0",
+    "record_id": "diagnosis-2a253cd4b7cafcaac04de9f6a2377dde",
+    "context": {
+      "incident_id": "local-episode-c85cba5ed4b6427b",
+      "scenario_id": "pilot-c85cba5ed4b6427b",
+      "experiment_arm": "B4",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-07T15:07:11.995833Z",
+    "source": "member4",
+    "synthetic": false,
+    "record_type": "RankedDiagnosis",
+    "track": "LIVE_REMEDIATION",
+    "model_id": "llama-local",
+    "candidates": [
+      {
+        "rank": 1,
+        "entity_kind": "Deployment",
+        "entity_id": "taxi-inference",
+        "namespace": "verimlops-research",
+        "confidence": 0.8,
+        "explanation": "The Deployment 'taxi-inference' has a high latency (767.0577000026242 ms) in the incident window, which is 10.5% higher than the previous window. This is likely the cause of the HIGH_LATENCY symptom."
+      }
+    ],
+    "evidence_ids": [
+      "ev-7781ec4d4f69447f977b943b68af4be9"
+    ]
+  },
+  "diagnosis_rank_metrics": {
+    "recall_at_1": 1,
+    "recall_at_3": 1,
+    "mrr": 1.0
+  },
+  "usage": {
+    "model": "llama3.1:8b",
+    "latency_ms": 4760.047499999928,
+    "input_tokens": 4326,
+    "output_tokens": 147,
+    "estimated_cost_usd": null
+  },
+  "proposal": {
+    "schema_version": "1.0.0",
+    "record_id": "proposal-573fe9ba669b08fd7132da794b3b5766",
+    "context": {
+      "incident_id": "local-episode-c85cba5ed4b6427b",
+      "scenario_id": "pilot-c85cba5ed4b6427b",
+      "experiment_arm": "B4",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-07T15:07:11.995833Z",
+    "source": "member4",
+    "synthetic": false,
+    "record_type": "ActionProposal",
+    "action_id": "action-f4d9f3b6ad50e5991d772a611853657a",
+    "proposer_id": "llama-local",
+    "idempotency_key": "idem-f4d9f3b6ad50e5991d772a611853657a",
+    "attempt": 1,
+    "action": {
+      "target": {
+        "namespace": "verimlops-research",
+        "kind": "Deployment",
+        "name": "taxi-inference"
+      },
+      "expected_identity": {
+        "image_digest": "sha256:8d7be32669030708ef3776e60e40ec1887afd296d4f33c7b2dc0f185b6858270",
+        "model_digest": "sha256:7ddc06f0850f648bcfa90f97054d15049f268f2d606dd43b05e0de45da5eb2cd",
+        "feature_schema_digest": "sha256:85174b5167f1832a420f1e304ff4370b07754c54f2802cb17e32cdf25001931a",
+        "configuration_digest": "sha256:8f0cc8bbc5934910d44587190045c839f24ce8e2f77f07fe6d2760fc93a4c561"
+      },
+      "action_type": "RESTORE_APPROVED_CONFIGURATION",
+      "desired_identity": {
+        "image_digest": "sha256:8d7be32669030708ef3776e60e40ec1887afd296d4f33c7b2dc0f185b6858270",
+        "model_digest": "sha256:7ddc06f0850f648bcfa90f97054d15049f268f2d606dd43b05e0de45da5eb2cd",
+        "feature_schema_digest": "sha256:85174b5167f1832a420f1e304ff4370b07754c54f2802cb17e32cdf25001931a",
+        "configuration_digest": "sha256:8d6e33ccf0c1a162e52c3b1e197ed2b49f92996e62437e9b37e4ed7f0bd6138b"
+      }
+    },
+    "evidence_ids": [
+      "ev-7781ec4d4f69447f977b943b68af4be9"
+    ],
+    "rationale": "The Deployment 'taxi-inference' has a high latency (767.0577000026242 ms) in the incident window, which is 10.5% higher than the previous window. This is likely the cause of the HIGH_LATENCY symptom."
+  },
+  "proposal_schema_valid": true,
+  "workflow": {
+    "run_id": "55dfac43-1fbe-4a2f-8b29-3d554a5c9505",
+    "incident_id": "local-episode-c85cba5ed4b6427b",
+    "action_id": "action-f4d9f3b6ad50e5991d772a611853657a",
+    "synthetic": false,
+    "dry_run": false,
+    "started_at": "2026-12-07T15:07:12.005971+00:00",
+    "incident_started_at": "2026-12-07T15:05:55.869372+00:00",
+    "policy_status": "APPROVED",
+    "execution_status": "APPLIED",
+    "mutation_state": "APPLIED",
+    "configuration_restored": true,
+    "service_verified": false,
+    "formal_verification_status": "INCONCLUSIVE",
+    "status": "UNRESOLVED",
+    "reason_codes": [
+      "WORKFLOW_EXCEPTION"
+    ],
+    "error_type": "HTTPStatusError",
+    "finished_at": "2026-12-07T15:07:23.581129+00:00"
+  },
+  "policy_decision": {
+    "schema_version": "1.0.0",
+    "record_id": "policy-action-f4d9f3b6ad50e5991d772a611853657a-1",
+    "context": {
+      "incident_id": "local-episode-c85cba5ed4b6427b",
+      "scenario_id": "pilot-c85cba5ed4b6427b",
+      "experiment_arm": "B4",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-07T15:07:12.251855Z",
+    "source": "independent-policy-controller",
+    "synthetic": false,
+    "record_type": "PolicyDecision",
+    "action_id": "action-f4d9f3b6ad50e5991d772a611853657a",
+    "proposal_digest": "sha256:8d270267df26cdf83009c8a20278fd90cdb4ff8c2539d4bbf577274198fd435c",
+    "policy_version": "local-three-fault-pilot-v1",
+    "status": "APPROVED",
+    "reason_codes": [
+      "POLICY_APPROVED"
+    ],
+    "checkpoint_id": "state-1aa38746-63d6-4b9e-b41c-3e0efb6a9b2b",
+    "expires_at": "2026-12-07T15:07:42.251855Z"
+  },
+  "preflight": {
+    "schema_version": "1.0.0",
+    "record_id": "preflight-05253775-eaea-43fa-b37a-eff165343079",
+    "context": {
+      "incident_id": "local-episode-c85cba5ed4b6427b",
+      "scenario_id": "pilot-c85cba5ed4b6427b",
+      "experiment_arm": "B4",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-07T15:07:12.614445Z",
+    "source": "member3-kubernetes-executor",
+    "synthetic": false,
+    "record_type": "PreflightReport",
+    "action_id": "action-f4d9f3b6ad50e5991d772a611853657a",
+    "status": "READY",
+    "reason_codes": [
+      "PREFLIGHT_READY"
+    ]
+  },
+  "execution": {
+    "schema_version": "1.0.0",
+    "record_id": "execution-ce2e40dc-997d-4b32-ba0d-adf7439ee853",
+    "context": {
+      "incident_id": "local-episode-c85cba5ed4b6427b",
+      "scenario_id": "pilot-c85cba5ed4b6427b",
+      "experiment_arm": "B4",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-07T15:07:20.820916Z",
+    "source": "member3-kubernetes-executor",
+    "synthetic": false,
+    "record_type": "ActionExecutionRecord",
+    "action_id": "action-f4d9f3b6ad50e5991d772a611853657a",
+    "proposal_id": "proposal-573fe9ba669b08fd7132da794b3b5766",
+    "idempotency_key": "idem-f4d9f3b6ad50e5991d772a611853657a",
+    "request_digest": "sha256:4ef1dee18a22856c27e5320afa93d3d1bda1283870f6e283dad2cd49c50e501a",
+    "started_at": "2026-12-07T15:07:12.620416Z",
+    "finished_at": "2026-12-07T15:07:20.820916Z",
+    "status": "APPLIED",
+    "mutation_state": "APPLIED",
+    "before_snapshot_id": "state-1aa38746-63d6-4b9e-b41c-3e0efb6a9b2b",
+    "after_snapshot": {
+      "schema_version": "1.0.0",
+      "record_id": "state-230b4dbe-4da5-4b0a-82d8-9f20508aac91",
+      "context": {
+        "incident_id": "local-episode-c85cba5ed4b6427b",
+        "scenario_id": "pilot-c85cba5ed4b6427b",
+        "experiment_arm": "B4",
+        "workload_seed": 101
+      },
+      "timestamp": "2026-12-07T15:07:20.820861Z",
+      "source": "member3-kubernetes-state",
+      "synthetic": false,
+      "record_type": "StateSnapshot",
+      "resource": {
+        "namespace": "verimlops-research",
+        "kind": "Deployment",
+        "name": "taxi-inference"
+      },
+      "identity": {
+        "image_digest": "sha256:8d7be32669030708ef3776e60e40ec1887afd296d4f33c7b2dc0f185b6858270",
+        "model_digest": "sha256:7ddc06f0850f648bcfa90f97054d15049f268f2d606dd43b05e0de45da5eb2cd",
+        "feature_schema_digest": "sha256:85174b5167f1832a420f1e304ff4370b07754c54f2802cb17e32cdf25001931a",
+        "configuration_digest": "sha256:8d6e33ccf0c1a162e52c3b1e197ed2b49f92996e62437e9b37e4ed7f0bd6138b"
+      },
+      "resource_version": "9704",
+      "generation": 12,
+      "observed_generation": 12,
+      "desired_replicas": 1,
+      "ready_replicas": 1
+    },
+    "reason_codes": [
+      "APPROVED_ACTION_APPLIED"
+    ]
+  },
+  "cleanup": {
+    "model_before_cleanup": "xgboost",
+    "count_as_autonomous_recovery": false,
+    "healthy_identity_confirmed": true,
+    "service_ready": true
+  }
+}

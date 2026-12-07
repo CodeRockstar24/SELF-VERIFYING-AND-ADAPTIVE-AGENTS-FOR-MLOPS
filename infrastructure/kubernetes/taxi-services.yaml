@@ -77,7 +77,7 @@ spec:
     spec:
       containers:
         - name: taxi-inference
-          image: verimlops-serving:v2
+          image: verimlops-serving:verified-local
           imagePullPolicy: Never
           command: ["python", "-m", "uvicorn"]
           args:
@@ -91,6 +91,10 @@ spec:
           env:
             - name: ACTIVE_MODEL
               value: "xgboost"
+            - name: SERVING_POD_UID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.uid
           ports:
             - containerPort: 8000
           resources:

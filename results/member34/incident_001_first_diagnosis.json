@@ -1,0 +1,149 @@
+{
+  "incident_id": "incident-sample-001",
+  "incident_digest": "sha256:96b94390e0e2f2c7211649acdf4b1348b899b406b4a3ba7349c000719f769a9c",
+  "incident_schema_valid": true,
+  "input_provenance": "Historical Kubernetes state and workload metrics supplied by Member 3",
+  "evidence": {
+    "ev-2b170c2211dfcade1fa416297e4953df": "deployment-model-state",
+    "ev-4e91309c62f65927012274a57ad265d4": "metrics-window-1",
+    "ev-86009e510502aa382808d8ada69b7473": "metrics-window-2"
+  },
+  "known_limitations": [
+    "The saved sample lacks application logs, distributed traces, and a healthy comparison window.",
+    "The structured deployment snapshot is timestamped after both metrics windows. Both earlier windows independently report the same served model digest.",
+    "This test stops at ranked diagnosis; repair approval, execution, and recovery were not evaluated."
+  ],
+  "agent_commit": "ef00a67efcd5d2c398df0d27a72d250d97b72d8c",
+  "runs": [
+    {
+      "mode": "SYNTHETIC",
+      "provider": "mock",
+      "status": "passed",
+      "diagnosis_schema_valid": true,
+      "diagnosis": {
+        "schema_version": "1.0.0",
+        "record_id": "diagnosis-9b7fa5c1b5d08a42f7ecdf23d4b017d2",
+        "context": {
+          "incident_id": "incident-sample-001",
+          "scenario_id": "sample-001-diagnosis",
+          "experiment_arm": "B1",
+          "workload_seed": 101
+        },
+        "timestamp": "2026-12-07T04:31:44.787942Z",
+        "source": "member4",
+        "synthetic": false,
+        "record_type": "RankedDiagnosis",
+        "track": "LIVE_REMEDIATION",
+        "model_id": "mock-incident001",
+        "candidates": [
+          {
+            "rank": 1,
+            "entity_kind": "Deployment",
+            "entity_id": "taxi-inference",
+            "namespace": "verimlops-research",
+            "confidence": 0.5,
+            "explanation": "The deployment served the baseline model during both degraded windows. A model-version issue is a hypothesis. The evidence does not establish which model was expected or explain the request failures."
+          }
+        ],
+        "evidence_ids": [
+          "ev-2b170c2211dfcade1fa416297e4953df",
+          "ev-4e91309c62f65927012274a57ad265d4",
+          "ev-86009e510502aa382808d8ada69b7473"
+        ]
+      },
+      "provider_usage": {
+        "model": "mock-incident001",
+        "latency_ms": 0.574199999391567,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "mode": "LIVE",
+      "provider": "anthropic",
+      "status": "failed",
+      "elapsed_ms": 11035.52,
+      "error_type": "JSONDecodeError",
+      "http_status": null,
+      "provider_error_code": null,
+      "trace_location": [
+        "single_agent.py:parse",
+        "common.py:decode",
+        "__init__.py:loads",
+        "decoder.py:decode",
+        "decoder.py:raw_decode"
+      ]
+    },
+    {
+      "mode": "LIVE",
+      "provider": "anthropic",
+      "status": "failed",
+      "elapsed_ms": 18585.17,
+      "error_type": "ValidationError",
+      "http_status": null,
+      "provider_error_code": null,
+      "trace_location": [
+        "single_agent.py:run",
+        "base.py:analyze",
+        "single_agent.py:parse",
+        "single_agent.py:ranked_diagnosis",
+        "main.py:__init__"
+      ],
+      "structured_output_requested": true
+    },
+    {
+      "mode": "LIVE",
+      "provider": "anthropic",
+      "status": "passed",
+      "diagnosis_schema_valid": true,
+      "structured_output_requested": true,
+      "diagnosis": {
+        "schema_version": "1.0.0",
+        "record_id": "diagnosis-793d198c0beb4acd0d767a1fba0169c3",
+        "context": {
+          "incident_id": "incident-sample-001",
+          "scenario_id": "sample-001-diagnosis",
+          "experiment_arm": "B1",
+          "workload_seed": 101
+        },
+        "timestamp": "2026-12-07T04:35:37.718649Z",
+        "source": "member4",
+        "synthetic": false,
+        "record_type": "RankedDiagnosis",
+        "track": "LIVE_REMEDIATION",
+        "model_id": "claude",
+        "candidates": [
+          {
+            "rank": 1,
+            "entity_kind": "Deployment",
+            "entity_id": "taxi-inference",
+            "namespace": "verimlops-research",
+            "confidence": 0.95,
+            "explanation": "The taxi-inference deployment is the direct subject of this incident with symptoms of PREDICTION_ANOMALY, HIGH_ERROR_RATE, and HIGH_LATENCY. Evidence ev-4e91309c62f65927012274a57ad265d4 shows 27.3% error rate with 1698ms mean latency and 5021ms p95 latency. Evidence ev-86009e510502aa382808d8ada69b7473 shows severe degradation with 59.3% error rate and significant prediction quality degradation (MAE 674.5s, RMSE 1027.7s), though latency improved to 31.9ms. The state evidence ev-2b170c2211dfcade1fa416297e4953df confirms the deployment has 1 ready replica with generation 3. The progressive error rate increase and anomalous predictions indicate a model quality or data processing issue within this deployment, though the latency variance between metric windows suggests possible transient infrastructure stress or model serving layer degradation rather than a simple resource exhaustion."
+          }
+        ],
+        "evidence_ids": [
+          "ev-2b170c2211dfcade1fa416297e4953df",
+          "ev-4e91309c62f65927012274a57ad265d4",
+          "ev-86009e510502aa382808d8ada69b7473"
+        ]
+      },
+      "provider_usage": {
+        "model": "claude-haiku-4-5-20251001",
+        "latency_ms": 5374.9700999997,
+        "input_tokens": 3097,
+        "output_tokens": 362,
+        "estimated_cost_usd": null
+      },
+      "test_configuration": {
+        "provider_response_format": "Anthropic structured JSON",
+        "candidate_limit": 1,
+        "max_output_tokens": 1000,
+        "adapter_configuration": "Temporary wrapper around committed Claude adapter"
+      }
+    }
+  ],
+  "benchmark_eligible": false,
+  "benchmark_note": "Exploratory diagnosis smoke test. The successful attempt used a one-candidate prompt and different provider settings from earlier attempts. No fault label, controller decision, or outcome was scored. Usage on failed attempts was not captured."
+}

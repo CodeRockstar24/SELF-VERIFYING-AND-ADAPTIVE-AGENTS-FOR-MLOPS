@@ -1,0 +1,568 @@
+diff --git a/infrastructure/kubernetes/taxi-services.yaml b/infrastructure/kubernetes/taxi-services.yaml
+index 763c997..feba9d1 100644
+--- a/infrastructure/kubernetes/taxi-services.yaml
++++ b/infrastructure/kubernetes/taxi-services.yaml
+@@ -77,7 +77,7 @@ spec:
+     spec:
+       containers:
+         - name: taxi-inference
+-          image: verimlops-serving:v2
++          image: verimlops-serving:verified-local
+           imagePullPolicy: Never
+           command: ["python", "-m", "uvicorn"]
+           args:
+@@ -91,6 +91,10 @@ spec:
+           env:
+             - name: ACTIVE_MODEL
+               value: "xgboost"
++            - name: SERVING_POD_UID
++              valueFrom:
++                fieldRef:
++                  fieldPath: metadata.uid
+           ports:
+             - containerPort: 8000
+           resources:
+diff --git a/load_testing/run_workload.py b/load_testing/run_workload.py
+index 5f98638..2784719 100644
+--- a/load_testing/run_workload.py
++++ b/load_testing/run_workload.py
+@@ -81,6 +81,7 @@ async def send_request(
+                 "model_digest": result["model_digest"],
+                 "feature_schema_digest":
+                     result["feature_schema_digest"],
++                "serving_pod_uid": result.get("serving_pod_uid"),
+                 "status": "SUCCESS",
+             })
+ 
+diff --git a/services/taxi-inference/app.py b/services/taxi-inference/app.py
+index 00c47d1..089c71c 100644
+--- a/services/taxi-inference/app.py
++++ b/services/taxi-inference/app.py
+@@ -36,6 +36,7 @@ MODEL_FILES = {
+ }
+ 
+ ACTIVE_MODEL = os.getenv("ACTIVE_MODEL", "xgboost")
++SERVING_POD_UID = os.getenv("SERVING_POD_UID")
+ 
+ MODEL_PATH = MODEL_DIR / MODEL_FILES[ACTIVE_MODEL]
+ 
+@@ -89,6 +90,7 @@ def version():
+         "model": ACTIVE_MODEL,
+         "model_digest": MODEL_DIGEST,
+         "feature_schema_digest": SCHEMA_DIGEST,
++        "serving_pod_uid": SERVING_POD_UID,
+     }
+ 
+ 
+diff --git a/src/verimlops/adapters/kubernetes_executor.py b/src/verimlops/adapters/kubernetes_executor.py
+index 12136bd..352515b 100644
+--- a/src/verimlops/adapters/kubernetes_executor.py
++++ b/src/verimlops/adapters/kubernetes_executor.py
+@@ -6,8 +6,11 @@ import copy
+ import subprocess
+ 
+ from threading import Lock
++from time import monotonic, sleep
+ from uuid import uuid4
+ 
++import httpx
++
+ from verimlops.adapters.kubernetes_state import (
+     KubernetesState,
+     RESOURCE,
+@@ -313,6 +316,35 @@ class KubernetesExecutor:
+         with self.lock:
+             return self._execute_locked(request)
+ 
++    def _observe_applied_identity(self, context, target_identity):
++        """Wait briefly for the deployment and API view to converge after rollout."""
++        transient_state_errors = {
++            "Deployment rollout is incomplete",
++            "Deployment replicas are not ready",
++            "Inference container is not ready",
++            "Unexpected container count",
++            "Missing or inconsistent running images",
++            "Running replica count mismatch",
++            "Deployment changed during observation",
++        }
++        deadline = monotonic() + 25
++        while True:
++            try:
++                observed = self.state.snapshot(context)
++            except RuntimeError as error:
++                if str(error) not in transient_state_errors or monotonic() >= deadline:
++                    raise
++            except httpx.HTTPStatusError as error:
++                if error.response.status_code not in {502, 503, 504} or monotonic() >= deadline:
++                    raise
++            except httpx.RequestError:
++                if monotonic() >= deadline:
++                    raise
++            else:
++                if observed.identity == target_identity or monotonic() >= deadline:
++                    return observed
++            sleep(1)
++
+     def _execute_locked(self, request):
+         key = request.proposal.idempotency_key
+         request_digest = fingerprint(request)
+@@ -365,7 +397,9 @@ class KubernetesExecutor:
+                 timeout=190,
+             )
+ 
+-            after = self.state.snapshot(request.context)
++            after = self._observe_applied_identity(
++                request.context, desired_identity(request.proposal.action)
++            )
+ 
+             if after.identity != (
+                 desired_identity(request.proposal.action)
+@@ -389,7 +423,8 @@ class KubernetesExecutor:
+                 None, "KUBERNETES_TIMEOUT",
+             )
+ 
+-        except Exception:
++        except Exception as error:
++            print(f"Post-patch executor error: {type(error).__name__}", flush=True)
+             result = self._result(
+                 request, started,
+                 "FAILED", mutation,
+diff --git a/src/verimlops/adapters/verified_live_probes.py b/src/verimlops/adapters/verified_live_probes.py
+new file mode 100644
+index 0000000..4e14df1
+--- /dev/null
++++ b/src/verimlops/adapters/verified_live_probes.py
+@@ -0,0 +1,301 @@
++"""Bind observed predictions to Kubernetes pod identity for the independent verifier."""
++
++import hashlib
++import json
++import math
++from datetime import UTC, datetime
++from pathlib import Path
++from time import monotonic, sleep
++from typing import Any, cast
++
++import httpx
++
++from verimlops.adapters.kubernetes_state import KubernetesState, kubectl
++from verimlops.adapters.live_probes import LiveProbeSource
++from verimlops.contracts.actions import ActionExecutionRecord, ActionProposal, StateSnapshot
++from verimlops.contracts.common import EpisodeContext, Record
++from verimlops.contracts.probes import (
++    DatasetPartition,
++    ProbeObservation,
++    ProbeWindow,
++    WitnessPrediction,
++)
++from verimlops.verification.engine import IndependentVerifier
++
++JSON = dict[str, Any]
++
++
++def utc_now() -> datetime:
++    return datetime.now(UTC)
++
++
++def read_json(path: Path) -> JSON:
++    return cast(JSON, json.loads(path.read_text(encoding="utf-8")))
++
++
++def write_record(path: Path, record: Record) -> None:
++    path.write_text(record.model_dump_json(indent=2) + "\n", encoding="utf-8")
++
++
++def timestamp(value: str) -> datetime:
++    return datetime.fromisoformat(value)
++
++
++def ready_pod_uids(expected: StateSnapshot) -> set[str]:
++    raw = kubectl(  # type: ignore[no-untyped-call]
++        "get", "pods", "-l", "app=taxi-inference", "-o", "json"
++    )
++    pods: list[JSON] = json.loads(raw)["items"]
++    return {
++        pod["metadata"]["uid"]
++        for pod in pods
++        if not pod["metadata"].get("deletionTimestamp")
++        and any(
++            item.get("kind") == "ReplicaSet"
++            and item.get("controller")
++            and item["name"].startswith("taxi-inference-")
++            for item in pod["metadata"].get("ownerReferences", [])
++        )
++        and len(pod.get("status", {}).get("containerStatuses", [])) == 1
++        and pod["status"]["containerStatuses"][0].get("ready")
++        and pod["status"]["containerStatuses"][0]["imageID"].endswith(
++            expected.identity.image_digest
++        )
++    }
++
++
++class StabilizingProbeState(KubernetesState):
++    """Retry read-only service-view convergence without repeating or extending the repair."""
++
++    def snapshot(self, context: EpisodeContext) -> StateSnapshot:
++        deadline = monotonic() + 25
++        while True:
++            try:
++                return super().snapshot(context)
++            except httpx.HTTPStatusError as error:
++                if error.response.status_code not in {502, 503, 504} or monotonic() >= deadline:
++                    raise
++            except httpx.RequestError:
++                if monotonic() >= deadline:
++                    raise
++            sleep(1)
++
++
++class VerifiedLiveProbeSource(LiveProbeSource):
++    def witness_partition(self) -> DatasetPartition:
++        digest = hashlib.sha256(self.workload_path.read_bytes()).hexdigest()
++        dates = [timestamp(row["pickup_datetime"]).date() for row in self.workload["records"]]
++        if any((day.year, day.month) != (2025, 10) for day in dates):
++            raise ValueError("This local verifier expects the frozen October witness subset")
++        return DatasetPartition(
++            partition_id=f"part-{digest[:32]}",
++            role="witness",
++            manifest_digest=f"sha256:{digest}",
++            starts_at=datetime(2025, 10, 1, tzinfo=UTC),
++            ends_at=datetime(2025, 11, 1, tzinfo=UTC),
++            row_count=len(dates),
++            target="trip_duration",
++            unit="seconds",
++        )
++
++    def collect_typed_window(
++        self,
++        context: EpisodeContext,
++        expected: StateSnapshot,
++        output: Path,
++        name: str,
++        duration: int,
++        count: int,
++        not_before: datetime,
++    ) -> tuple[JSON, ProbeWindow]:
++        if count > len(self.workload["records"]):
++            raise ValueError("Formal verification requires a unique witness per request")
++        pods_before = ready_pod_uids(expected)
++        report: JSON = self.collect_window(  # type: ignore[no-untyped-call]
++            context,
++            expected,
++            output,
++            name=name,
++            duration=duration,
++            minimum_requests=count,
++            not_before=not_before,
++        )
++        pods_after = ready_pod_uids(expected)
++        raw = read_json(output / f"{name}_raw.json")
++        window = self.make_probe_window(
++            context, expected, report, raw, pods_before, pods_after, self.witness_partition()
++        )
++        write_record(output / f"{name}_typed.json", window)
++        return report, window
++
++    @staticmethod
++    def make_probe_window(
++        context: EpisodeContext,
++        expected: StateSnapshot,
++        report: JSON,
++        raw: JSON,
++        pods_before: set[str],
++        pods_after: set[str],
++        partition: DatasetPartition,
++    ) -> ProbeWindow:
++        summary = raw["summary"]
++        before = StateSnapshot.model_validate_json(json.dumps(report["before_state"]))
++        state_established = (
++            report["gates"]["state_stable"]
++            and report["gates"]["post_execution"]
++            and pods_before == pods_after
++            and len(pods_before) == expected.desired_replicas
++            and before.identity == expected.identity
++        )
++        common = {
++            "schema_version": "1.0.0",
++            "context": context,
++            "source": "independent-live-probes",
++            "synthetic": False,
++        }
++        observations = []
++        for item in raw["observations"]:
++            started, ended = timestamp(item["started_at"]), timestamp(item["finished_at"])
++            success = item["status"] == "SUCCESS"
++            bound = (
++                success
++                and state_established
++                and item.get("serving_pod_uid") in pods_before
++                and item["model_digest"] == expected.identity.model_digest
++                and item["feature_schema_digest"] == expected.identity.feature_schema_digest
++            )
++            observations.append(
++                ProbeObservation(
++                    **common,
++                    record_type="ProbeObservation",
++                    record_id=f"probe-{item['request_id']}",
++                    timestamp=ended,
++                    request_id=item["request_id"],
++                    window_id=summary["window_id"],
++                    resource=expected.resource,
++                    started_at=started,
++                    finished_at=ended,
++                    latency_ms=(ended - started).total_seconds() * 1000,
++                    status="MALFORMED" if success and not bound else item["status"],
++                    served_state=before if bound else None,
++                    witness=WitnessPrediction(
++                        partition_id=partition.partition_id,
++                        partition_role="witness",
++                        example_id=item["example_id"],
++                        target_seconds=item["target_seconds"],
++                        predicted_seconds=item["predicted_seconds"] if bound else None,
++                    ),
++                )
++            )
++        return ProbeWindow(
++            **common,
++            record_type="ProbeWindow",
++            record_id=f"window-{summary['window_id']}",
++            timestamp=utc_now(),
++            window_id=summary["window_id"],
++            resource=expected.resource,
++            starts_at=timestamp(summary["started_at"]),
++            ends_at=timestamp(summary["finished_at"]),
++            offered_requests=summary["offered_requests"],
++            offered_rate_rps=summary["offered_rate_rps"],
++            witness_partition=partition,
++            expected_state=expected,
++            observations=tuple(observations),
++        )
++
++    def collect_after_execution(
++        self,
++        execution: ActionExecutionRecord,
++        proposal: ActionProposal,
++        output_dir: str | Path,
++        *,
++        clean_witness_mae_seconds: float,
++        clean_throughput_rps: float,
++    ) -> JSON:
++        if execution.status != "APPLIED" or execution.after_snapshot is None:
++            raise ValueError("Verification requires an applied action and post-action identity")
++        if execution.context != proposal.context or execution.proposal_id != proposal.record_id:
++            raise ValueError("Verification input does not match the proposal")
++        expected = execution.after_snapshot
++        output = Path(output_dir)
++        output.mkdir(parents=True, exist_ok=False)
++        windows, reports = [], []
++        settings = self.config.serving_window
++        sustained = self.config.sustained_recovery
++
++        def count_for(span: int) -> int:
++            return (
++                math.ceil(settings.minimum_offered_requests * span / settings.duration_seconds) + 2
++            )
++
++        schedule = [
++            (f"window_{i + 1}", settings.duration_seconds)
++            for i in range(sustained.required_passing_windows)
++        ]
++        schedule.append(("soak", sustained.soak_duration_seconds))
++        verifier = IndependentVerifier(self.config)
++        for name, duration in schedule:
++            report, window = self.collect_typed_window(
++                execution.context,
++                expected,
++                output,
++                name,
++                duration,
++                count_for(duration),
++                execution.finished_at,
++            )
++            decision = verifier.evaluate_window(
++                window,
++                evaluated_at=utc_now(),
++                clean_witness_mae_seconds=clean_witness_mae_seconds,
++                clean_throughput_rps=clean_throughput_rps,
++                stage="SOAK" if name == "soak" else "WINDOW",
++            )
++            write_record(output / f"{name}_decision.json", decision)
++            report["independent_decision"] = decision.model_dump(mode="json")
++            reports.append(report)
++            windows.append(window)
++        outcome = verifier.evaluate_sustained(
++            tuple(windows[:-1]),
++            windows[-1],
++            evaluated_at=utc_now(),
++            clean_witness_mae_seconds=clean_witness_mae_seconds,
++            clean_throughput_rps=clean_throughput_rps,
++        )
++        write_record(output / "independent_verification.json", outcome)
++        operational = all(
++            report["operational_status"] == "PASS"
++            and report["summary"]["successful_throughput_rps"]
++            >= clean_throughput_rps * settings.minimum_throughput_ratio
++            for report in reports
++        )
++        result = {
++            "operational_status": "PASS" if operational else "FAIL",
++            "formal_verification_status": outcome.status,
++            "service_verified": operational and outcome.status == "PASS",
++            "quality_calibration_status": self.config.regression_quality.calibration_status,
++            "windows": [
++                {
++                    "name": report["name"],
++                    **{
++                        key: report["summary"][key]
++                        for key in (
++                            "offered_requests",
++                            "successful_requests",
++                            "error_rate",
++                            "p95_latency_ms",
++                            "mae_seconds",
++                            "rmse_seconds",
++                            "successful_throughput_rps",
++                        )
++                    },
++                    "independent_status": report["independent_decision"]["status"],
++                    "independent_gates": report["independent_decision"]["gates"],
++                }
++                for report in reports
++            ],
++        }
++        (output / "verification_report.json").write_text(
++            json.dumps(result, indent=2), encoding="utf-8"
++        )
++        return result
+diff --git a/src/verimlops/controller/live_workflow.py b/src/verimlops/controller/live_workflow.py
+index e8fdae3..93f705f 100644
+--- a/src/verimlops/controller/live_workflow.py
++++ b/src/verimlops/controller/live_workflow.py
+@@ -499,6 +499,10 @@ class LiveRecoveryWorkflow:
+                         "RECOVERY_VERIFICATION_FAILED",
+                     )
+ 
++                if verification.get("service_verified") and report["formal_verification_status"] == "PASS":
++                    report["service_verified"] = True
++                    return finish("VERIFIED_RECOVERY", "INDEPENDENT_VERIFICATION_PASS")
++
+                 return finish(
+                     "RECOVERY_APPLIED_UNVERIFIED",
+                     "FORMAL_VERIFICATION_INCOMPLETE",
+@@ -599,6 +603,7 @@ def main():
+     if report["status"] not in (
+         "DRY_RUN_COMPLETED",
+         "RECOVERY_APPLIED_UNVERIFIED",
++        "VERIFIED_RECOVERY",
+     ):
+         raise SystemExit(1)
+ 
+diff --git a/tests/unit/test_verified_live_probes.py b/tests/unit/test_verified_live_probes.py
+new file mode 100644
+index 0000000..fb17a89
+--- /dev/null
++++ b/tests/unit/test_verified_live_probes.py
+@@ -0,0 +1,103 @@
++"""Verify the independent probe does not trust a prediction lacking a matching pod UID."""
++
++from datetime import timedelta
++
++import pytest
++
++from verimlops.adapters.verified_live_probes import VerifiedLiveProbeSource
++from verimlops.contracts import examples
++from verimlops.contracts.probes import DatasetPartition
++
++
++@pytest.mark.parametrize(
++    ("response_uid", "after_uids", "expected_status"),
++    [
++        ("pod-1", {"pod-1"}, "SUCCESS"),
++        ("unknown", {"pod-1"}, "MALFORMED"),
++        ("pod-1", {"pod-2"}, "MALFORMED"),
++    ],
++)
++def test_response_state_requires_a_stable_observed_pod(response_uid, after_uids, expected_status):
++    expected = examples.state().model_copy(
++        update={"synthetic": False, "desired_replicas": 1, "ready_replicas": 1}
++    )
++    starts = expected.timestamp + timedelta(seconds=1)
++    finished = starts + timedelta(milliseconds=25)
++    partition = DatasetPartition(
++        partition_id="part-" + "a" * 32,
++        role="witness",
++        manifest_digest=examples.HASHES["evidence"],
++        starts_at=starts,
++        ends_at=starts + timedelta(days=1),
++        row_count=1,
++        target="trip_duration",
++        unit="seconds",
++    )
++    report = {
++        "before_state": expected.model_dump(mode="json"),
++        "gates": {"state_stable": True, "post_execution": True},
++    }
++    raw = {
++        "summary": {
++            "window_id": "window-1",
++            "started_at": starts.isoformat(),
++            "finished_at": finished.isoformat(),
++            "offered_requests": 1,
++            "offered_rate_rps": 1.0,
++        },
++        "observations": [
++            {
++                "request_id": "r-1",
++                "example_id": "e-1",
++                "status": "SUCCESS",
++                "model_digest": expected.identity.model_digest,
++                "feature_schema_digest": expected.identity.feature_schema_digest,
++                "serving_pod_uid": response_uid,
++                "target_seconds": 40.0,
++                "predicted_seconds": 46.0,
++                "started_at": starts.isoformat(),
++                "finished_at": finished.isoformat(),
++            }
++        ],
++    }
++    result = VerifiedLiveProbeSource.make_probe_window(
++        expected.context,
++        expected,
++        report,
++        raw,
++        {"pod-1"},
++        after_uids,
++        partition,
++    )
++    assert result.observations[0].status == expected_status
++    if expected_status == "MALFORMED":
++        assert result.observations[0].served_state is None
++        assert result.observations[0].witness.predicted_seconds is None
++
++
++@pytest.mark.parametrize(("status_code", "attempts"), [(503, 2), (403, 1)])
++def test_probe_state_retries_only_transient_http_failures(monkeypatch, status_code, attempts):
++    import httpx
++
++    from verimlops.adapters.kubernetes_state import KubernetesState
++    from verimlops.adapters.verified_live_probes import StabilizingProbeState
++
++    expected = examples.state()
++    request = httpx.Request("GET", "http://127.0.0.1:18000/version")
++    calls = []
++
++    def read(self, context):
++        calls.append(context)
++        if len(calls) == 1:
++            response = httpx.Response(status_code, request=request)
++            raise httpx.HTTPStatusError("read failed", request=request, response=response)
++        return expected
++
++    monkeypatch.setattr(KubernetesState, "snapshot", read)
++    monkeypatch.setattr("verimlops.adapters.verified_live_probes.sleep", lambda seconds: None)
++    if status_code == 503:
++        assert StabilizingProbeState().snapshot(expected.context) == expected
++    else:
++        with pytest.raises(httpx.HTTPStatusError):
++            StabilizingProbeState().snapshot(expected.context)
++    assert len(calls) == attempts

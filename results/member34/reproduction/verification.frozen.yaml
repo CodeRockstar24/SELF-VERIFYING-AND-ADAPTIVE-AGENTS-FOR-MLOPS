@@ -1,0 +1,22 @@
+freshness:
+  maximum_evidence_age_seconds: 15
+policy_version: verification-local-pilot-frozen-v1
+regression_quality:
+  calibration_status: FROZEN
+  maximum_relative_mae_degradation: 0.1
+  target: trip_duration
+  unit: seconds
+  witness_mae_ceiling_seconds: 571.0
+schema_version: 1.0.0
+serving_window:
+  duration_seconds: 60
+  maximum_error_rate: 0.01
+  maximum_p95_latency_ms: 500.0
+  minimum_distinct_witness_examples: 100
+  minimum_offered_requests: 200
+  minimum_throughput_ratio: 0.95
+sustained_recovery:
+  maximum_repair_proposals: 2
+  required_passing_windows: 2
+  serving_horizon_seconds: 600
+  soak_duration_seconds: 120

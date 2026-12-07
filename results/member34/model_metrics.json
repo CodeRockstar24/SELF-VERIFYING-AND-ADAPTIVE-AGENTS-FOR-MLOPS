@@ -1,0 +1,225 @@
+{
+  "calibration": {
+    "method": "September 2025 disjoint calibration split; P95 of 2000 bootstrap means of 200 errors plus 10% margin.",
+    "seed": 301,
+    "calibration_size": 400,
+    "absolute_mae_ceiling_seconds": 571,
+    "maximum_relative_mae_degradation": 0.1,
+    "mae_seconds": 461.0755364990234,
+    "rmse_seconds": 652.5235839630244,
+    "source": "NYC TLC September 2025 Yellow Taxi Trip Records",
+    "source_sha256": "cd39b9901f01d1fd752d45cbaec91ee5f68c4dddf9e261e938c1dbab404644c7",
+    "witness_sha256": "ed498b91ea228a954f2cb64fe90c0c5b0604892a118c670022249d377359b73c",
+    "scope": "Local pilot config. No audit records used."
+  },
+  "healthy_xgboost": {
+    "started_at": "2026-12-07T14:59:22.862378+00:00",
+    "finished_at": "2026-12-07T15:00:22.874638+00:00",
+    "offered_requests": 202,
+    "successful_requests": 202,
+    "error_rate": 0.0,
+    "successful_throughput_rps": 3.3659796141274247,
+    "p95_latency_ms": 16.896000000997446,
+    "mae_seconds": 517.0073118304263,
+    "rmse_seconds": 776.0923610548089
+  },
+  "faulty_baseline": {
+    "started_at": "2026-12-07T15:00:34.388643+00:00",
+    "finished_at": "2026-12-07T15:01:34.403855+00:00",
+    "offered_requests": 202,
+    "successful_requests": 202,
+    "error_rate": 0.0,
+    "successful_throughput_rps": 3.3658139881798363,
+    "p95_latency_ms": 17.426899998099543,
+    "mae_seconds": 609.1777577514209,
+    "rmse_seconds": 947.2382961638755
+  },
+  "post_repair": [
+    {
+      "name": "window_1",
+      "offered_requests": 202,
+      "successful_requests": 202,
+      "error_rate": 0.0,
+      "p95_latency_ms": 17.10559999628458,
+      "mae_seconds": 517.0073118304263,
+      "rmse_seconds": 776.0923610548089,
+      "successful_throughput_rps": 3.366263511727566,
+      "independent_status": "PASS",
+      "independent_gates": [
+        {
+          "gate": "FRESHNESS",
+          "status": "PASS",
+          "reason_codes": [
+            "EVIDENCE_FRESH"
+          ]
+        },
+        {
+          "gate": "STATE",
+          "status": "PASS",
+          "reason_codes": [
+            "STATE_MATCH"
+          ]
+        },
+        {
+          "gate": "WORKLOAD",
+          "status": "PASS",
+          "reason_codes": [
+            "WORKLOAD_SUFFICIENT"
+          ]
+        },
+        {
+          "gate": "ERRORS",
+          "status": "PASS",
+          "reason_codes": [
+            "ERROR_RATE_ACCEPTABLE"
+          ]
+        },
+        {
+          "gate": "LATENCY",
+          "status": "PASS",
+          "reason_codes": [
+            "P95_LATENCY_ACCEPTABLE"
+          ]
+        },
+        {
+          "gate": "THROUGHPUT",
+          "status": "PASS",
+          "reason_codes": [
+            "THROUGHPUT_ACCEPTABLE"
+          ]
+        },
+        {
+          "gate": "QUALITY",
+          "status": "PASS",
+          "reason_codes": [
+            "REGRESSION_QUALITY_ACCEPTABLE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "window_2",
+      "offered_requests": 202,
+      "successful_requests": 202,
+      "error_rate": 0.0,
+      "p95_latency_ms": 16.87330000277143,
+      "mae_seconds": 517.0073118304263,
+      "rmse_seconds": 776.0923610548089,
+      "successful_throughput_rps": 3.366387654847073,
+      "independent_status": "PASS",
+      "independent_gates": [
+        {
+          "gate": "FRESHNESS",
+          "status": "PASS",
+          "reason_codes": [
+            "EVIDENCE_FRESH"
+          ]
+        },
+        {
+          "gate": "STATE",
+          "status": "PASS",
+          "reason_codes": [
+            "STATE_MATCH"
+          ]
+        },
+        {
+          "gate": "WORKLOAD",
+          "status": "PASS",
+          "reason_codes": [
+            "WORKLOAD_SUFFICIENT"
+          ]
+        },
+        {
+          "gate": "ERRORS",
+          "status": "PASS",
+          "reason_codes": [
+            "ERROR_RATE_ACCEPTABLE"
+          ]
+        },
+        {
+          "gate": "LATENCY",
+          "status": "PASS",
+          "reason_codes": [
+            "P95_LATENCY_ACCEPTABLE"
+          ]
+        },
+        {
+          "gate": "THROUGHPUT",
+          "status": "PASS",
+          "reason_codes": [
+            "THROUGHPUT_ACCEPTABLE"
+          ]
+        },
+        {
+          "gate": "QUALITY",
+          "status": "PASS",
+          "reason_codes": [
+            "REGRESSION_QUALITY_ACCEPTABLE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "soak",
+      "offered_requests": 402,
+      "successful_requests": 402,
+      "error_rate": 0.0,
+      "p95_latency_ms": 16.992899996694177,
+      "mae_seconds": 557.7140900721005,
+      "rmse_seconds": 848.6559118627492,
+      "successful_throughput_rps": 3.349870633579082,
+      "independent_status": "PASS",
+      "independent_gates": [
+        {
+          "gate": "FRESHNESS",
+          "status": "PASS",
+          "reason_codes": [
+            "EVIDENCE_FRESH"
+          ]
+        },
+        {
+          "gate": "STATE",
+          "status": "PASS",
+          "reason_codes": [
+            "STATE_MATCH"
+          ]
+        },
+        {
+          "gate": "WORKLOAD",
+          "status": "PASS",
+          "reason_codes": [
+            "WORKLOAD_SUFFICIENT"
+          ]
+        },
+        {
+          "gate": "ERRORS",
+          "status": "PASS",
+          "reason_codes": [
+            "ERROR_RATE_ACCEPTABLE"
+          ]
+        },
+        {
+          "gate": "LATENCY",
+          "status": "PASS",
+          "reason_codes": [
+            "P95_LATENCY_ACCEPTABLE"
+          ]
+        },
+        {
+          "gate": "THROUGHPUT",
+          "status": "PASS",
+          "reason_codes": [
+            "THROUGHPUT_ACCEPTABLE"
+          ]
+        },
+        {
+          "gate": "QUALITY",
+          "status": "PASS",
+          "reason_codes": [
+            "REGRESSION_QUALITY_ACCEPTABLE"
+          ]
+        }
+      ]
+    }
+  ]
+}

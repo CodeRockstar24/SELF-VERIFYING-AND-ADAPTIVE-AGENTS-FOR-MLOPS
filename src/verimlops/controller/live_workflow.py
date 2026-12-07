@@ -499,6 +499,10 @@ class LiveRecoveryWorkflow:
                         "RECOVERY_VERIFICATION_FAILED",
                     )
 
+                if verification.get("service_verified") and report["formal_verification_status"] == "PASS":
+                    report["service_verified"] = True
+                    return finish("VERIFIED_RECOVERY", "INDEPENDENT_VERIFICATION_PASS")
+
                 return finish(
                     "RECOVERY_APPLIED_UNVERIFIED",
                     "FORMAL_VERIFICATION_INCOMPLETE",
@@ -599,6 +603,7 @@ def main():
     if report["status"] not in (
         "DRY_RUN_COMPLETED",
         "RECOVERY_APPLIED_UNVERIFIED",
+        "VERIFIED_RECOVERY",
     ):
         raise SystemExit(1)
 

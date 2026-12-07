@@ -1,0 +1,127 @@
+fault_injection\manage_faults.py:4:1: I001 [*] Import block is un-sorted or un-formatted
+fault_injection\manage_faults.py:26:25: UP017 [*] Use `datetime.UTC` alias
+fault_injection\recover_f1.py:4:1: I001 [*] Import block is un-sorted or un-formatted
+load_testing\prepare_workload.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+load_testing\run_workload.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+load_testing\run_workload.py:18:25: UP017 [*] Use `datetime.UTC` alias
+member4\demo.py:3:1: I001 [*] Import block is un-sorted or un-formatted
+member4\demo.py:35:101: E501 Line too long (101 > 100)
+member4\diagnosis\multi_agent.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+member4\diagnosis\single_agent.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+member4\diagnosis\single_agent.py:70:101: E501 Line too long (101 > 100)
+member4\evidence\collector.py:4:1: I001 [*] Import block is un-sorted or un-formatted
+member4\evidence\collector.py:20:5: F401 [*] `verimlops.adapters.kubernetes_state.get_deployment` imported but unused
+member4\evidence\collector.py:70:25: UP017 [*] Use `datetime.UTC` alias
+member4\proposals\proposal_builder.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+member4\proposals\proposal_builder.py:36:101: E501 Line too long (106 > 100)
+member4\providers\llama_adapter.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+member4\tests\test_additional_providers.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+member4\tests\test_handoff.py:7:101: E501 Line too long (103 > 100)
+member4\tests\test_handoff.py:9:1: I001 [*] Import block is un-sorted or un-formatted
+member4\tests\test_handoff.py:99:101: E501 Line too long (111 > 100)
+member4\tests\test_providers.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+member4\tests\test_providers.py:19:101: E501 Line too long (101 > 100)
+member4\tests\test_providers.py:29:101: E501 Line too long (113 > 100)
+ml_pipeline\preprocessing\clean_dataset.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+ml_pipeline\preprocessing\clean_dataset.py:206:17: UP017 [*] Use `datetime.UTC` alias
+ml_pipeline\preprocessing\prepare_features.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+ml_pipeline\preprocessing\prepare_features.py:308:13: UP017 [*] Use `datetime.UTC` alias
+ml_pipeline\scripts\download_dataset.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+ml_pipeline\scripts\generate_dataset_manifest.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+ml_pipeline\scripts\generate_dataset_manifest.py:48:18: UP017 [*] Use `datetime.UTC` alias
+ml_pipeline\scripts\generate_dataset_manifest.py:122:32: UP017 [*] Use `datetime.UTC` alias
+ml_pipeline\scripts\validate_dataset.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+ml_pipeline\scripts\validate_dataset.py:228:13: UP017 [*] Use `datetime.UTC` alias
+ml_pipeline\scripts\verify_dataset_integrity.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+ml_pipeline\scripts\verify_dataset_integrity.py:124:13: UP017 [*] Use `datetime.UTC` alias
+ml_pipeline\training\train_models.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+ml_pipeline\training\train_models.py:377:21: UP017 [*] Use `datetime.UTC` alias
+results\member34\reproduction\export_local_results.py:88:101: E501 Line too long (108 > 100)
+results\member34\reproduction\export_local_results.py:189:101: E501 Line too long (110 > 100)
+results\member34\reproduction\export_local_results.py:190:101: E501 Line too long (113 > 100)
+results\member34\reproduction\export_local_results.py:199:101: E501 Line too long (103 > 100)
+results\member34\reproduction\export_local_results.py:201:101: E501 Line too long (101 > 100)
+results\member34\reproduction\export_local_results.py:216:101: E501 Line too long (106 > 100)
+results\member34\reproduction\export_local_results.py:223:101: E501 Line too long (105 > 100)
+results\member34\reproduction\export_local_results.py:229:101: E501 Line too long (105 > 100)
+results\member34\reproduction\export_local_results.py:230:101: E501 Line too long (107 > 100)
+results\member34\reproduction\export_local_results.py:246:101: E501 Line too long (117 > 100)
+results\member34\reproduction\export_local_results.py:253:101: E501 Line too long (134 > 100)
+results\member34\reproduction\export_local_results.py:255:101: E501 Line too long (102 > 100)
+results\member34\reproduction\export_local_results.py:261:101: E501 Line too long (103 > 100)
+results\member34\reproduction\freeze_local_calibration.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+results\member34\reproduction\freeze_local_calibration.py:16:101: E501 Line too long (101 > 100)
+results\member34\reproduction\freeze_local_calibration.py:52:101: E501 Line too long (102 > 100)
+results\member34\reproduction\freeze_local_calibration.py:72:101: E501 Line too long (102 > 100)
+results\member34\reproduction\freeze_local_calibration.py:86:101: E501 Line too long (117 > 100)
+results\member34\reproduction\freeze_local_calibration.py:110:101: E501 Line too long (109 > 100)
+results\member34\reproduction\freeze_local_calibration.py:114:101: E501 Line too long (103 > 100)
+results\member34\reproduction\prepare_witness.py:34:101: E501 Line too long (109 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:19:1: I001 [*] Import block is un-sorted or un-formatted
+results\member34\reproduction\run_synthetic_provider_benchmark.py:38:101: E501 Line too long (103 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:41:101: E501 Line too long (102 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:42:101: E501 Line too long (112 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:44:101: E501 Line too long (101 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:45:101: E501 Line too long (104 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:61:101: E501 Line too long (103 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:65:101: E501 Line too long (106 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:78:101: E501 Line too long (114 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:83:101: E501 Line too long (116 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:95:101: E501 Line too long (119 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:100:101: E501 Line too long (123 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:104:101: E501 Line too long (105 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:106:101: E501 Line too long (143 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:114:101: E501 Line too long (110 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:121:101: E501 Line too long (124 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:127:101: E501 Line too long (119 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:133:101: E501 Line too long (111 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:134:101: E501 Line too long (108 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:139:101: E501 Line too long (116 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:150:101: E501 Line too long (114 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:158:101: E501 Line too long (122 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:175:101: E501 Line too long (102 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:177:101: E501 Line too long (112 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:190:51: B023 Function definition does not bind loop variable `case`
+results\member34\reproduction\run_synthetic_provider_benchmark.py:192:101: E501 Line too long (103 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:201:101: E501 Line too long (111 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:203:101: E501 Line too long (101 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:205:101: E501 Line too long (101 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:209:101: E501 Line too long (140 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:210:101: E501 Line too long (111 > 100)
+results\member34\reproduction\run_synthetic_provider_benchmark.py:217:101: E501 Line too long (122 > 100)
+results\member34\reproduction\run_three_fault_pilot.py:15:1: I001 [*] Import block is un-sorted or un-formatted
+results\member34\reproduction\run_three_fault_pilot.py:17:101: E501 Line too long (104 > 100)
+results\member34\reproduction\run_three_fault_pilot.py:117:101: E501 Line too long (101 > 100)
+results\member34\reproduction\run_three_fault_pilot.py:124:101: E501 Line too long (110 > 100)
+results\member34\reproduction\run_three_fault_pilot.py:129:101: E501 Line too long (108 > 100)
+results\member34\reproduction\run_three_fault_pilot.py:141:101: E501 Line too long (103 > 100)
+results\member34\reproduction\run_three_fault_pilot.py:155:101: E501 Line too long (104 > 100)
+results\member34\reproduction\run_three_fault_pilot.py:183:101: E501 Line too long (105 > 100)
+results\member34\reproduction\run_three_fault_pilot.py:197:101: E501 Line too long (120 > 100)
+results\member34\reproduction\run_three_fault_pilot.py:253:101: E501 Line too long (114 > 100)
+results\member34\reproduction\run_three_fault_pilot.py:261:101: E501 Line too long (126 > 100)
+results\member34\reproduction\run_three_fault_pilot.py:266:101: E501 Line too long (104 > 100)
+results\member34\reproduction\run_three_fault_pilot.py:269:101: E501 Line too long (112 > 100)
+results\member34\reproduction\run_three_fault_pilot.py:321:101: E501 Line too long (108 > 100)
+run_project.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+services\taxi-api\app.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+services\taxi-api\app.py:60:9: B904 Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+services\taxi-api\app.py:77:9: B904 Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+services\taxi-api\app.py:117:9: B904 Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+services\taxi-api\app.py:123:9: B904 Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+services\taxi-features\app.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+services\taxi-inference\app.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+services\telemetry.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+services\telemetry.py:95:25: UP017 [*] Use `datetime.UTC` alias
+src\verimlops\adapters\kubernetes_executor.py:4:1: I001 [*] Import block is un-sorted or un-formatted
+src\verimlops\adapters\kubernetes_executor.py:15:5: F401 [*] `verimlops.adapters.kubernetes_state.KubernetesState` imported but unused
+src\verimlops\adapters\kubernetes_state.py:4:1: I001 [*] Import block is un-sorted or un-formatted
+src\verimlops\adapters\kubernetes_state.py:36:25: UP017 [*] Use `datetime.UTC` alias
+src\verimlops\adapters\live_integration.py:3:1: I001 [*] Import block is un-sorted or un-formatted
+src\verimlops\adapters\live_probes.py:4:1: I001 [*] Import block is un-sorted or un-formatted
+src\verimlops\adapters\live_probes.py:28:25: UP017 [*] Use `datetime.UTC` alias
+src\verimlops\adapters\live_probes.py:390:9: F841 Local variable `window_requests` is assigned to but never used
+src\verimlops\adapters\live_probes.py:487:32: B905 `zip()` without an explicit `strict=` parameter
+test_live_llms.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+Found 125 errors.
+[*] 48 fixable with `--fix` (2 unsafe fixes available with `--fix --unsafe-fixes`).

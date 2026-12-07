@@ -1,0 +1,92 @@
+{
+  "four_provider_ranked": {
+    "cases": 9,
+    "evidence_kind": "SYNTHETIC",
+    "schema_valid_records": 45,
+    "identical_evidence_digest_within_each_case": true,
+    "arms": {
+      "openai": {
+        "top1": 6,
+        "top3": 9,
+        "mrr": 0.83333,
+        "mean_latency_ms": 4560.49,
+        "estimated_total_usd": 0.008158
+      },
+      "claude": {
+        "top1": 7,
+        "top3": 8,
+        "mrr": 0.83333,
+        "mean_latency_ms": 5335.09,
+        "estimated_total_usd": 0.036157
+      },
+      "gemini": {
+        "top1": 7,
+        "top3": 9,
+        "mrr": 0.88889,
+        "mean_latency_ms": 1922.25,
+        "estimated_total_usd": 0.0090091
+      },
+      "llama": {
+        "top1": 4,
+        "top3": 9,
+        "mrr": 0.7037,
+        "mean_latency_ms": 4645.98,
+        "estimated_total_usd": 0.00215826
+      },
+      "ensemble": {
+        "top1": 6,
+        "top3": 9,
+        "mrr": 0.83333,
+        "mean_latency_ms": 6077.87,
+        "estimated_total_usd": 0.05548236
+      }
+    }
+  },
+  "four_provider_ranked_operational": {
+    "cases": 3,
+    "evidence_kind": "LOCAL_PILOT_CATEGORICAL_SUMMARY",
+    "schema_valid_records": 15,
+    "identical_evidence_digest_within_each_case": true,
+    "arms": {
+      "openai": {
+        "top1": 3,
+        "top3": 3,
+        "mrr": 1.0,
+        "mean_latency_ms": 4481.05,
+        "estimated_total_usd": 0.0027416
+      },
+      "claude": {
+        "top1": 3,
+        "top3": 3,
+        "mrr": 1.0,
+        "mean_latency_ms": 4889.38,
+        "estimated_total_usd": 0.011659
+      },
+      "gemini": {
+        "top1": 3,
+        "top3": 3,
+        "mrr": 1.0,
+        "mean_latency_ms": 2050.51,
+        "estimated_total_usd": 0.0033413
+      },
+      "llama": {
+        "top1": 3,
+        "top3": 3,
+        "mrr": 1.0,
+        "mean_latency_ms": 6324.91,
+        "estimated_total_usd": 0.00082434
+      },
+      "ensemble": {
+        "top1": 3,
+        "top3": 3,
+        "mrr": 1.0,
+        "mean_latency_ms": 6326.08,
+        "estimated_total_usd": 0.01856624
+      }
+    }
+  },
+  "synthetic_policy_replay": {
+    "approved": 10,
+    "not_submitted": 35
+  }
+}

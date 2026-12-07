@@ -1,0 +1,28 @@
+{
+  "openai": {
+    "status": "PASS",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "content": {
+      "suspected_root_cause": "Configuration change caused increased inference latency",
+      "confidence": 0.7,
+      "reason": "The inference worker timing out only after a settings change suggests the new configuration introduced settings that increased processing time or resource contention, leading to timeouts."
+    },
+    "latency_ms": 1942.4366999955964,
+    "input_tokens": 142,
+    "output_tokens": 62,
+    "estimated_cost_usd": null
+  },
+  "claude": {
+    "status": "PASS",
+    "model": "claude-haiku-4-5-20251001",
+    "content": {
+      "suspected_root_cause": "Settings change introduced a configuration value that causes inference processing to exceed timeout threshold",
+      "confidence": 0.65,
+      "reason": "The temporal correlation between the settings change and timeout symptoms is a strong indicator. However, without evidence of what specifically changed (e.g., model parameters, batch size, resource limits) or logs showing actual inference latency/resource consumption, the diagnosis has moderate confidence. The root cause could be: increased model complexity settings, reduced resource allocation, inefficient new parameter values, or timeout value itself being lowered. Additional evidence needed: pre/post settings diff, inference latency metrics, and worker resource utilization logs."
+    },
+    "latency_ms": 2464.4035000019358,
+    "input_tokens": 153,
+    "output_tokens": 157,
+    "estimated_cost_usd": null
+  }
+}

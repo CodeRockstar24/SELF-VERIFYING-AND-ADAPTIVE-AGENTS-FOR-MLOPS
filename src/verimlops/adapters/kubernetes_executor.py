@@ -6,7 +6,10 @@ import copy
 import subprocess
 
 from threading import Lock
+from time import monotonic, sleep
 from uuid import uuid4
+
+import httpx
 
 from verimlops.adapters.kubernetes_state import (
     KubernetesState,
@@ -313,6 +316,35 @@ class KubernetesExecutor:
         with self.lock:
             return self._execute_locked(request)
 
+    def _observe_applied_identity(self, context, target_identity):
+        """Wait briefly for the deployment and API view to converge after rollout."""
+        transient_state_errors = {
+            "Deployment rollout is incomplete",
+            "Deployment replicas are not ready",
+            "Inference container is not ready",
+            "Unexpected container count",
+            "Missing or inconsistent running images",
+            "Running replica count mismatch",
+            "Deployment changed during observation",
+        }
+        deadline = monotonic() + 25
+        while True:
+            try:
+                observed = self.state.snapshot(context)
+            except RuntimeError as error:
+                if str(error) not in transient_state_errors or monotonic() >= deadline:
+                    raise
+            except httpx.HTTPStatusError as error:
+                if error.response.status_code not in {502, 503, 504} or monotonic() >= deadline:
+                    raise
+            except httpx.RequestError:
+                if monotonic() >= deadline:
+                    raise
+            else:
+                if observed.identity == target_identity or monotonic() >= deadline:
+                    return observed
+            sleep(1)
+
     def _execute_locked(self, request):
         key = request.proposal.idempotency_key
         request_digest = fingerprint(request)
@@ -365,7 +397,9 @@ class KubernetesExecutor:
                 timeout=190,
             )
 
-            after = self.state.snapshot(request.context)
+            after = self._observe_applied_identity(
+                request.context, desired_identity(request.proposal.action)
+            )
 
             if after.identity != (
                 desired_identity(request.proposal.action)
@@ -389,7 +423,8 @@ class KubernetesExecutor:
                 None, "KUBERNETES_TIMEOUT",
             )
 
-        except Exception:
+        except Exception as error:
+            print(f"Post-patch executor error: {type(error).__name__}", flush=True)
             result = self._result(
                 request, started,
                 "FAILED", mutation,

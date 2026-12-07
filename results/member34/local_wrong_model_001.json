@@ -1,0 +1,108 @@
+{
+  "incident_id": "local-wrong-model-001",
+  "mode": "LIVE",
+  "implementation": "feature/member4-llm-agents @ 9203c5c",
+  "scope": "One exploratory local Kubernetes episode. No comparison or formal recovery claim.",
+  "provider_location": "Loopback Ollama. Diagnostics stay on this computer.",
+  "benchmark_eligible": false,
+  "witness": {
+    "source": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-10.parquet",
+    "source_digest": "sha256:e1f63caf331bc6230d9c6f757cb88e55fdc2bddde185fb414d2c947abdc773c3",
+    "workload_digest": "sha256:68f3265ab1a302c77f756b5297567568ecfc2660d45b05be2b3fffc565d87ab3",
+    "sample_size": 200,
+    "seed": 101,
+    "note": "New local October 2025 witness subset. Separate from Javon's original experiment."
+  },
+  "healthy": {
+    "started_at": "2026-12-07T07:56:07.941782+00:00",
+    "finished_at": "2026-12-07T07:57:07.953567+00:00",
+    "offered_requests": 200,
+    "successful_requests": 200,
+    "error_rate": 0.0,
+    "successful_throughput_rps": 3.3326793116817908,
+    "p95_latency_ms": 33.2587999982934,
+    "mae_seconds": 517.9985989379883,
+    "rmse_seconds": 778.700113626204
+  },
+  "status": "UNRESOLVED",
+  "incident_started_at": "2026-12-07T08:03:57.147217+00:00",
+  "faulty": {
+    "started_at": "2026-12-07T08:04:07.816055+00:00",
+    "finished_at": "2026-12-07T08:05:07.820290+00:00",
+    "offered_requests": 200,
+    "successful_requests": 200,
+    "error_rate": 0.0,
+    "successful_throughput_rps": 3.3330986331930865,
+    "p95_latency_ms": 47.38069999802974,
+    "mae_seconds": 601.6044836988168,
+    "rmse_seconds": 936.1611546690326
+  },
+  "ranked_diagnosis": {
+    "schema_version": "1.0.0",
+    "record_id": "diagnosis-ce01e3c6ef9c86c1c2d19ed3525736ae",
+    "context": {
+      "incident_id": "local-wrong-model-001",
+      "scenario_id": "local-episode-001",
+      "experiment_arm": "B4",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-07T08:05:15.578618Z",
+    "source": "member4",
+    "synthetic": false,
+    "record_type": "RankedDiagnosis",
+    "track": "LIVE_REMEDIATION",
+    "model_id": "llama-local",
+    "candidates": [
+      {
+        "rank": 1,
+        "entity_kind": "Service",
+        "entity_id": "taxi-api",
+        "namespace": "verimlops-research",
+        "confidence": 0.9999999999999999,
+        "explanation": "The service with the highest confidence is taxi-api with a confidence of 0.9999999999999999."
+      },
+      {
+        "rank": 2,
+        "entity_kind": "Service",
+        "entity_id": "taxi-inference",
+        "namespace": "verimlops-research",
+        "confidence": 0.9999999999999999,
+        "explanation": "The service with the highest confidence is taxi-inference with a confidence of 0.9999999999999999."
+      },
+      {
+        "rank": 3,
+        "entity_kind": "Service",
+        "entity_id": "taxi-features",
+        "namespace": "verimlops-research",
+        "confidence": 0.9999999999999999,
+        "explanation": "The service with the highest confidence is taxi-features with a confidence of 0.9999999999999999."
+      }
+    ],
+    "evidence_ids": [
+      "ev-34de2afeb5724609825deaef5969caac",
+      "ev-91dd710dcbac41299ab04a35ee48f5d3",
+      "ev-9b93ea3ea3834c7aa1e6a15f0a1b8c14"
+    ]
+  },
+  "usage": {
+    "model": "llama3.2:3b",
+    "latency_ms": 6472.531899999012,
+    "input_tokens": 12290,
+    "output_tokens": 316,
+    "estimated_cost_usd": null
+  },
+  "provider_mode": "LIVE_LOCAL",
+  "failure": {
+    "category": "ValueError",
+    "locations": [
+      "run_local_wrong_model.py:main",
+      "proposal_builder.py:build_proposal"
+    ]
+  },
+  "cleanup": {
+    "model_before_manual_cleanup": "baseline",
+    "count_as_autonomous_recovery": false,
+    "healthy_identity_confirmed": true
+  },
+  "result_note": "Exploratory local episode on a new witness subset. No hidden label was supplied to the local LLM. Operational and formal verification are separate. Manual cleanup is excluded from recovery results."
+}

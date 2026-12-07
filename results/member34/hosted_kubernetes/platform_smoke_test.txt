@@ -1,0 +1,10 @@
+Docker
+client=29.8.1 server=29.8.1
+Local Kubernetes deployment
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+taxi-api         1/1     1            1           10h
+taxi-features    1/1     1            1           10h
+taxi-inference   1/1     1            1           10h
+API readiness and active model
+{"status":"ready"}
+{"model":"xgboost","model_digest":"sha256:7ddc06f0850f648bcfa90f97054d15049f268f2d606dd43b05e0de45da5eb2cd","feature_schema_digest":"sha256:85174b5167f1832a420f1e304ff4370b07754c54f2802cb17e32cdf25001931a"}

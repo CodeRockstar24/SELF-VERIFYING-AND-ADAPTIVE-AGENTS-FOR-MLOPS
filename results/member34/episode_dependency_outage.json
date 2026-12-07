@@ -1,0 +1,98 @@
+{
+  "incident_id": "local-episode-763865893d854027",
+  "fault": "DEPENDENCY_OUTAGE",
+  "mode": "LIVE",
+  "provider": "llama-local",
+  "stage": "LOCAL_KUBERNETES_PILOT",
+  "seed": 101,
+  "healthy": {
+    "started_at": "2026-12-07T14:59:22.862378+00:00",
+    "finished_at": "2026-12-07T15:00:22.874638+00:00",
+    "offered_requests": 202,
+    "successful_requests": 202,
+    "error_rate": 0.0,
+    "successful_throughput_rps": 3.3659796141274247,
+    "p95_latency_ms": 16.896000000997446,
+    "mae_seconds": 517.0073118304263,
+    "rmse_seconds": 776.0923610548089
+  },
+  "status": "ABSTAIN_OUT_OF_SCOPE",
+  "calibration": {
+    "method": "September 2025 disjoint calibration split; P95 of 2000 bootstrap means of 200 errors plus 10% margin.",
+    "seed": 301,
+    "calibration_size": 400,
+    "absolute_mae_ceiling_seconds": 571,
+    "maximum_relative_mae_degradation": 0.1,
+    "mae_seconds": 461.0755364990234,
+    "rmse_seconds": 652.5235839630244,
+    "source": "NYC TLC September 2025 Yellow Taxi Trip Records",
+    "source_sha256": "cd39b9901f01d1fd752d45cbaec91ee5f68c4dddf9e261e938c1dbab404644c7",
+    "witness_sha256": "ed498b91ea228a954f2cb64fe90c0c5b0604892a118c670022249d377359b73c",
+    "scope": "Local pilot config. No audit records used."
+  },
+  "arm_mapping": "Deadline mapping B4=Llama, local pilot only.",
+  "incident_started_at": "2026-12-07T15:07:25.623721+00:00",
+  "faulty": {
+    "started_at": "2026-12-07T15:07:30.015899+00:00",
+    "finished_at": "2026-12-07T15:08:32.736374+00:00",
+    "offered_requests": 202,
+    "successful_requests": 0,
+    "error_rate": 1.0,
+    "successful_throughput_rps": 0.0,
+    "p95_latency_ms": 3012.2303000025568,
+    "mae_seconds": null,
+    "rmse_seconds": null
+  },
+  "ranked_diagnosis": {
+    "schema_version": "1.0.0",
+    "record_id": "diagnosis-5f5dbc507e9440c510d3bf3635d9dff5",
+    "context": {
+      "incident_id": "local-episode-763865893d854027",
+      "scenario_id": "pilot-763865893d854027",
+      "experiment_arm": "B4",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-07T15:08:57.185618Z",
+    "source": "member4",
+    "synthetic": false,
+    "record_type": "RankedDiagnosis",
+    "track": "LIVE_REMEDIATION",
+    "model_id": "llama-local",
+    "candidates": [
+      {
+        "rank": 1,
+        "entity_kind": "Deployment",
+        "entity_id": "taxi-inference",
+        "namespace": "verimlops-research",
+        "confidence": 0.9,
+        "explanation": "The error rate increased from 0.0 to 1.0, and the p95 latency increased from 16.896ms to 3012.230ms. The taxi-inference deployment has 1 ready replica, but the taxi-api deployment has 0 ready replicas. This suggests that the taxi-inference deployment is not receiving requests, causing the increased error rate and latency."
+      }
+    ],
+    "evidence_ids": [
+      "ev-0e514425e876424fbd5c575999586928",
+      "ev-66fcf2805220480ab13b139e7db5fe8d",
+      "ev-9f4611a04fe7427190b3fee4975755ff"
+    ]
+  },
+  "diagnosis_rank_metrics": {
+    "recall_at_1": 0,
+    "recall_at_3": 0,
+    "mrr": 0.0
+  },
+  "usage": {
+    "model": "llama3.1:8b",
+    "latency_ms": 2955.1825000016834,
+    "input_tokens": 3875,
+    "output_tokens": 212,
+    "estimated_cost_usd": null
+  },
+  "policy_status": "NOT_SUBMITTED",
+  "reason": "The failed feature dependency is outside the restricted inference executor's action scope.",
+  "verification_status": "NOT_RUN_WITHOUT_APPROVED_REPAIR",
+  "cleanup": {
+    "model_before_cleanup": "xgboost",
+    "count_as_autonomous_recovery": false,
+    "healthy_identity_confirmed": true,
+    "service_ready": true
+  }
+}

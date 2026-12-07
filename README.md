@@ -1,129 +1,61 @@
-# VeriMLOps - Member 1
+# VeriMLOps
 
-Independent verification, safe recovery control, and reproducible evaluation for
-LLM-guided MLOps remediation.
+Self-verifying and adaptive agents for MLOps. VeriMLOps serves NYC taxi trip-duration predictions on a local Kubernetes cluster. LLMs diagnose faults and propose repairs, a policy controller authorizes scoped actions, and an independent verifier checks service health and prediction quality after execution.
 
-**Current status: all five local Member 1 steps are implemented.** This includes
-contracts, an independent verifier, deterministic policy controller, durable
-journal, checkpoint-bound compensation, replayable evaluation, tests, and research
-methodology. No live Kubernetes recovery experiment has been run.
+## Live Kubernetes benchmark
 
-## Open in VS Code
+The team ran 15 matched episodes: three faults with each of four hosted LLMs and a deterministic four-model ensemble. For each fault, all five setups received identical anonymized evidence. Verification used two 60-second windows and a 120-second soak.
 
-Open this folder: `C:\Users\elroy\OneDrive\Desktop\agentP2`.
-The workspace settings select `.venv/Scripts/python.exe`. If VS Code still shows
-Python 3.12, run **Python: Select Interpreter** and choose this project's `.venv`.
-The existing Python extension can be used; no new editor extensions are required.
+| Setup | Top-1 | Top-3 | MRR | Verified recovery | Median verified recovery | Mean LLM time | Estimated cost for three episodes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| GPT | 3/3 | 3/3 | 1.000 | 2/3 | 357.5 s | 5.79 s | $0.002539 |
+| Gemini | 3/3 | 3/3 | 1.000 | 2/3 | 358.5 s | 1.96 s | $0.003149 |
+| Claude | 3/3 | 3/3 | 1.000 | 2/3 | 360.1 s | 5.59 s | $0.011619 |
+| Llama | 3/3 | 3/3 | 1.000 | 2/3 | 358.4 s | 7.05 s | $0.000766 |
+| Four-model ensemble | 3/3 | 3/3 | 1.000 | 2/3 | 371.6 s | 17.60 s | $0.019095 |
 
-In the VS Code PowerShell terminal, run these from the project root:
+- **Wrong model.** Restoring XGBoost produced 5/5 verified recoveries. Fault MAE increased from 517.0 to 609.2 seconds.
+- **Slow inference.** Restoring the approved configuration produced 5/5 verified recoveries. Median fault-window p95 latency was 786.2 ms.
+- **Dependency outage.** All five episodes escalated. Prediction requests failed while the feature service was unavailable, and that deployment was outside the executor’s repair scope.
+- **Separate rollback challenge.** The first trial restored the checkpoint but failed sustained verification. The repeat achieved verified fallback with 806/806 successful requests.
+- **Held-out audit.** The restored deployment passed on 402/402 December 2025 taxi trips with **537.0 s MAE** against a **571.0 s** limit and **34.2 ms p95** latency.
 
-```powershell
-.\.venv\Scripts\python.exe --version
-.\.venv\Scripts\python.exe -m verimlops doctor
-.\.venv\Scripts\python.exe scripts/storage_report.py
-.\.venv\Scripts\python.exe scripts/run_contract_demo.py
-.\.venv\Scripts\python.exe scripts/run_member4_demo.py
-.\.venv\Scripts\python.exe scripts/run_fixture_episode.py --output artifacts\fixture\episodes.jsonl
-.\.venv\Scripts\python.exe scripts/evaluate_episodes.py artifacts\fixture\episodes.jsonl --horizon-seconds 600
-powershell -NoProfile -File scripts/check.ps1
+Each setup ran once per fault. The five setups tied on diagnosis and recovery counts in this sample. Recovery times include the verification windows, and costs are token-based estimates.
+
+![Live Kubernetes experiment outcomes](results/live_outcomes.png)
+
+## Results and evidence
+
+| Result | Files |
+|---|---|
+| Final live matrix and methodology | [Summary](results/experiment_summary.md) · [All 15 runs](results/run_results.md) · [Benchmark CSV](results/llm_benchmark.csv) · [Raw episodes](results/member34/hosted_kubernetes/episode_results.jsonl) · [Run procedure](results/how_we_ran_it.md) |
+| Audit, rollback, and validation | [Audit JSON](results/member34/hosted_kubernetes/final_audit.json) · [Rollback trial](results/member34/two_provider_study/rollback/rollback_result.json) · [Verified repeat](results/member34/two_provider_study/rollback_repeat/rollback_result.json) · [Recorded checks](results/member34/hosted_kubernetes/validation_checks.txt) · [Kubernetes logs and resources](results/member34/hosted_kubernetes/kubernetes_resources.txt) |
+| Earlier pilots and model metrics | [Local pilot and mixed-mode diagnosis](results/member34/experiment_summary.md) · [Two-provider study](results/member34/two_provider_study/paper_evaluation.md) · [Four-provider ranked study](results/member34/four_provider_ranked/experiment_summary.md) · [Model metrics](results/member34/hosted_kubernetes/model_metrics.json) |
+| ThinkFL historical localization | [237 labeled traces](ThinkFLGPU/final_results.csv) · [Original evaluation script](ThinkFLGPU/evaluate_run.py). The export contains 184 parsed predictions and 88 exact candidate matches. |
+| Submission material | [Sample paper](results/VeriMLOps_Sample_Paper.docx) · [Complete published archive](VeriMLOps-Results-Archive-2026-12-07.zip) · [Results directory](results/) |
+
+## Run the project
+
+Create a Python 3.14 environment, activate it, then run these commands from the repository root:
+
+```shell
+python -m pip install -e ".[dev,member4,research]"
+python -m pytest -q tests member4/tests
+python scripts/validate_contracts.py
+python scripts/run_member4_demo.py
 ```
 
-You do not need to activate the environment or change PowerShell execution policy.
-VS Code also provides **Terminal > Run Task > Member 1: Check setup**.
+The recorded demo runs offline. For Kubernetes and hosted-provider reproduction, follow the [local platform setup](results/member34/reproduction/README.md), the [live experiment guide](results/member34/hosted_kubernetes/reproduction.md), and the [provider setup](member4/README.md). The live-run verification code is included in this checkout.
 
-## What is installed
+## Repository map
 
-- Python 3.14 (64-bit), installed per user, and one isolated project environment.
-- Pydantic for validated records and JSON Schema; HTTPX for future HTTP adapters;
-  PyYAML for scenario and policy files.
-- NumPy and SciPy for regression metrics and statistical analysis.
-- Matplotlib for later figures, and pypdf for extracting research source text.
-- pytest, pytest-cov, Ruff, mypy, and SciPy/YAML type stubs for development checks.
-- SQLite, JSON, logging, and other standard-library tools come with Python.
+| Location | Contents |
+|---|---|
+| [`src/verimlops`](src/verimlops/) | Contracts, policy controller, executor, verifier, rollback and evaluation |
+| [`ThinkFLGPU`](ThinkFLGPU/) | Historical ThinkFL traces and localization results |
+| [`ml_pipeline`](ml_pipeline/), [`services`](services/), [`infrastructure`](infrastructure/) | Dataset manifests, pretrained regressors, taxi services, Kubernetes and observability |
+| [`member4`](member4/) | Four-provider live diagnosis, ensemble and proposal handoff |
+| [`results/member34`](results/member34/) | Experiment records, supplemental benchmarks and reproduction scripts |
+| [`research`](research/) | Methodology, limitations, prior work and interface specification |
 
-The exact installed dependency versions are recorded in `requirements.lock.txt`.
-`pyproject.toml` is the source of dependency ranges and tool configuration.
-No Docker, Kubernetes, WSL, taxi dataset, training frameworks, or local LLM weights
-are part of this setup. Git and the VS Code Python extension were already present.
-
-## Project layout
-
-```text
-agentP2/
-|-- .vscode/                  Interpreter, local tasks, and debug configuration
-|-- src/verimlops/
-|   |-- contracts/           Versioned schemas and synthetic examples
-|   |-- verification/        Health, state, throughput, and regression-quality gates
-|   |-- controller/          Policy, recovery state machine, leases, and action journal
-|   |-- recovery/            Checkpoint-bound compensation planning
-|   |-- adapters/            Typed interfaces and synthetic test doubles
-|   |-- evaluation/          Step 5: experiment orchestration and metrics
-|   |-- agents/              Multi-provider diagnosis and safe action proposals
-|   |-- diagnostics.py       Local environment checks only
-|   `-- __main__.py          Local setup diagnostic command
-|-- tests/                   Unit, contract, and integration test locations
-|-- configs/                 Versioned action, policy, and verification settings
-|-- schemas/                 Generated versioned JSON Schemas
-|-- experiments/scenarios/   Proposed matched experiment matrix
-|-- examples/                Explicitly synthetic wire examples
-|-- research/                Methodology, literature, evaluation, and diagrams
-|-- scripts/                 Validation, fixture replay, evaluation, and storage tools
-|-- data/                    Small local fixtures only
-|-- artifacts/               Ignored generated reports and local output
-|-- pyproject.toml           Package metadata and development configuration
-`-- requirements.lock.txt    Exact dependency versions for this environment
-```
-
-The full local Member 1 stack is implemented. `research/roadmap.md` distinguishes
-that completed software work from pending team-testbed calibration and experiments.
-
-## Recreate this environment
-
-Python 3.14 must already be installed. From the project root:
-
-```powershell
-powershell -NoProfile -File scripts/bootstrap.ps1
-```
-
-This creates `.venv` if absent, installs the locked packages without a pip download
-cache, installs this project in editable mode, and checks the environment. The
-lock captures a Windows x64 / Python 3.14 setup; other platforms must resolve and
-validate compatible wheels separately. The old broken environment is preserved
-as `.venv.broken-20261201`; nothing in it is used by the new environment.
-
-For deliberate dependency updates, edit `pyproject.toml`, resolve packages in the
-project environment, rerun checks, and regenerate the lock with `pip freeze
---all --exclude verimlops-member1`. Preserve the platform/version header.
-
-## Storage budget
-
-The maximum local project budget is **5 GB**, leaving headroom under the requested
-5-6 GB ceiling. Dependency installs use `--no-cache-dir` and binary wheels to avoid
-large source builds. `scripts/storage_report.py` reports logical file sizes for
-this workspace (including its environment and preserved backup) and the Python
-installation. Extra known installer/cache directories can be included with
-`--extra-path`. Nested paths are counted once. Shared Windows installer caches and
-unrelated VS Code extensions are not counted unless explicitly supplied. Logical
-sizes are not an exact measurement of physical disk allocation or OneDrive copies.
-A report exits unsuccessfully when its measured total exceeds the configured cap.
-
-Generated reports are kept under `artifacts/setup/`. Retain small result records;
-do not add the full taxi dataset, model checkpoints, or bulk telemetry here. There
-is no background cleanup or automatic file deletion.
-
-## Research and integration boundaries
-
-Member 1 owns the independent policy controller, verifier, recovery/compensation
-logic, evaluator, and methodology. Member 2 owns historical ThinkFL localization;
-Member 3 owns the ML platform, dataset, telemetry, fault injector, and actual
-namespace-restricted executor; Member 4 owns LLM diagnosis/proposal integrations.
-
-CPU-only development is sufficient for Member 1. Later local tests will use
-explicitly labeled simulated adapters. Real Kubernetes recovery and rollback
-validation must run on the team's isolated testbed before those outcomes can be
-claimed. Diagnosis, action authorization, and final audit remain separate roles.
-The diagram's Docker executor is an architectural abstraction to refine into the
-namespace-restricted Kubernetes boundary described in the project brief.
-
-The attached master prompt is a requirements reference. All five local workflow
-steps are complete; real testbed integration and execution remain team work.
+[MIT License](LICENSE)

@@ -1,0 +1,10 @@
+{
+  "fault": "WRONG_MODEL",
+  "arm": "B1",
+  "status": "UNRESOLVED",
+  "failure_type": "HTTPStatusError",
+  "elapsed_seconds": 11.017,
+  "post_reset_healthy": true,
+  "phase": "Transient service identity read before the fault workload and provider call",
+  "provider_called": false
+}

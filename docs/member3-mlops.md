@@ -2,6 +2,8 @@
 
 ## Project: VeriMLOps
 
+This report describes the initial Member 3 implementation and its preliminary measurements. The team later completed sustained recovery runs and published them in the [final live Kubernetes benchmark](../results/member34/hosted_kubernetes/experiment_summary.md).
+
 ### 1. Dataset Preparation
 
 The full 2025 NYC Yellow Taxi dataset was processed

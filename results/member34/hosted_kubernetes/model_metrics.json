@@ -1,0 +1,47 @@
+{
+  "witness_partition": "October 2025, seed 101",
+  "healthy_xgboost": {
+    "offered_requests": 202,
+    "successful_requests": 202,
+    "mae_seconds": 517.0073118304263,
+    "rmse_seconds": 776.0923610548089,
+    "p95_latency_ms": 16.896000000997446
+  },
+  "intentionally_bad_baseline_by_test_setup": {
+    "A3": {
+      "offered_requests": 202,
+      "successful_requests": 202,
+      "mae_seconds": 609.1777577514209,
+      "rmse_seconds": 947.2382961638755,
+      "p95_latency_ms": 23.74260000215145
+    },
+    "B1": {
+      "offered_requests": 202,
+      "successful_requests": 202,
+      "mae_seconds": 609.1777577514209,
+      "rmse_seconds": 947.2382961638755,
+      "p95_latency_ms": 18.78469999792287
+    },
+    "B2": {
+      "offered_requests": 202,
+      "successful_requests": 202,
+      "mae_seconds": 609.1777577514209,
+      "rmse_seconds": 947.2382961638755,
+      "p95_latency_ms": 41.313699999591336
+    },
+    "B3": {
+      "offered_requests": 202,
+      "successful_requests": 202,
+      "mae_seconds": 609.1777577514209,
+      "rmse_seconds": 947.2382961638755,
+      "p95_latency_ms": 37.08370000094874
+    },
+    "B4": {
+      "offered_requests": 202,
+      "successful_requests": 202,
+      "mae_seconds": 609.1777577514209,
+      "rmse_seconds": 947.2382961638755,
+      "p95_latency_ms": 34.2235000061919
+    }
+  }
+}

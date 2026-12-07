@@ -1,0 +1,24 @@
+{
+  ".": {
+    "cases": 9,
+    "validated_diagnoses": 27,
+    "same_evidence_digest_per_case": true,
+    "evidence_kind": "SYNTHETIC"
+  },
+  "neutral_resource": {
+    "cases": 9,
+    "validated_diagnoses": 27,
+    "same_evidence_digest_per_case": true,
+    "evidence_kind": "SYNTHETIC"
+  },
+  "operational_summaries": {
+    "cases": 3,
+    "validated_diagnoses": 9,
+    "same_evidence_digest_per_case": true,
+    "evidence_kind": "LOCAL_PILOT_CATEGORICAL_SUMMARY"
+  },
+  "synthetic_policy_replay": {
+    "approvals": 6,
+    "not_submitted": 21
+  }
+}

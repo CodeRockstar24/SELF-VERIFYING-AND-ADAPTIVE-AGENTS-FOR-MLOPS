@@ -36,6 +36,7 @@ MODEL_FILES = {
 }
 
 ACTIVE_MODEL = os.getenv("ACTIVE_MODEL", "xgboost")
+SERVING_POD_UID = os.getenv("SERVING_POD_UID")
 
 MODEL_PATH = MODEL_DIR / MODEL_FILES[ACTIVE_MODEL]
 
@@ -89,6 +90,7 @@ def version():
         "model": ACTIVE_MODEL,
         "model_digest": MODEL_DIGEST,
         "feature_schema_digest": SCHEMA_DIGEST,
+        "serving_pod_uid": SERVING_POD_UID,
     }
 
 

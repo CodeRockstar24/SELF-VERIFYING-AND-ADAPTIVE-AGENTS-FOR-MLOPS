@@ -1,0 +1,250 @@
+{
+  "incident_id": "local-wrong-model-003",
+  "mode": "LIVE",
+  "implementation": "feature/member4-llm-agents @ 9203c5c with local post-rollout snapshot stabilization",
+  "scope": "One exploratory local Kubernetes episode. No comparison or formal recovery claim.",
+  "provider_location": "Loopback Ollama. Diagnostics stay on this computer.",
+  "benchmark_eligible": false,
+  "witness": {
+    "source": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-10.parquet",
+    "source_digest": "sha256:e1f63caf331bc6230d9c6f757cb88e55fdc2bddde185fb414d2c947abdc773c3",
+    "workload_digest": "sha256:68f3265ab1a302c77f756b5297567568ecfc2660d45b05be2b3fffc565d87ab3",
+    "sample_size": 200,
+    "seed": 101,
+    "note": "New local October 2025 witness subset. Separate from Javon's original experiment."
+  },
+  "healthy": {
+    "started_at": "2026-12-07T07:56:07.941782+00:00",
+    "finished_at": "2026-12-07T07:57:07.953567+00:00",
+    "offered_requests": 200,
+    "successful_requests": 200,
+    "error_rate": 0.0,
+    "successful_throughput_rps": 3.3326793116817908,
+    "p95_latency_ms": 33.2587999982934,
+    "mae_seconds": 517.9985989379883,
+    "rmse_seconds": 778.700113626204
+  },
+  "status": "RECOVERY_APPLIED_UNVERIFIED",
+  "incident_started_at": "2026-12-07T08:20:52.696691+00:00",
+  "faulty": {
+    "started_at": "2026-12-07T08:21:02.174093+00:00",
+    "finished_at": "2026-12-07T08:22:02.184452+00:00",
+    "offered_requests": 200,
+    "successful_requests": 200,
+    "error_rate": 0.0,
+    "successful_throughput_rps": 3.3327585546838936,
+    "p95_latency_ms": 46.52110000097309,
+    "mae_seconds": 601.6044836988168,
+    "rmse_seconds": 936.1611546690326
+  },
+  "ranked_diagnosis": {
+    "schema_version": "1.0.0",
+    "record_id": "diagnosis-22365200dd3802e0c10fd03451569149",
+    "context": {
+      "incident_id": "local-wrong-model-003",
+      "scenario_id": "local-episode-001",
+      "experiment_arm": "B4",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-07T08:22:08.431003Z",
+    "source": "member4",
+    "synthetic": false,
+    "record_type": "RankedDiagnosis",
+    "track": "LIVE_REMEDIATION",
+    "model_id": "llama-local",
+    "candidates": [
+      {
+        "rank": 1,
+        "entity_kind": "Deployment",
+        "entity_id": "taxi-inference",
+        "namespace": "verimlops-research",
+        "confidence": 0.9,
+        "explanation": "The Deployment 'taxi-inference' has a high error rate (0.0) in the incident window, indicating a potential issue with the model or inference service. The MAE (Mean Absolute Error) is also high (601.6044836988168 seconds), suggesting that the predictions are not accurate. The setup is the same frozen witness sample and offered rate, which suggests that the issue is not due to changes in the workload or environment."
+      }
+    ],
+    "evidence_ids": [
+      "ev-bcab2203cc04472ebbd80031ce83e58e"
+    ]
+  },
+  "usage": {
+    "model": "llama3.1:8b",
+    "latency_ms": 4736.087099998258,
+    "input_tokens": 4246,
+    "output_tokens": 182,
+    "estimated_cost_usd": null
+  },
+  "provider_mode": "LIVE_LOCAL",
+  "proposal": {
+    "schema_version": "1.0.0",
+    "record_id": "proposal-173355b1b681097c43df1ff97f59c34b",
+    "context": {
+      "incident_id": "local-wrong-model-003",
+      "scenario_id": "local-episode-001",
+      "experiment_arm": "B4",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-07T08:22:08.431003Z",
+    "source": "member4",
+    "synthetic": false,
+    "record_type": "ActionProposal",
+    "action_id": "action-c9d654d48e1d888d48f30411ef5fe01f",
+    "proposer_id": "llama-local",
+    "idempotency_key": "idem-c9d654d48e1d888d48f30411ef5fe01f",
+    "attempt": 1,
+    "action": {
+      "target": {
+        "namespace": "verimlops-research",
+        "kind": "Deployment",
+        "name": "taxi-inference"
+      },
+      "expected_identity": {
+        "image_digest": "sha256:d648628d1edf60e2a5320859dd8b8c080ed1b337cccd8890483f80784a95b4a6",
+        "model_digest": "sha256:5305920ed6975274898b84d3f6334f20c55d1000f28d1fe5bc003b8f93a40a5d",
+        "feature_schema_digest": "sha256:85174b5167f1832a420f1e304ff4370b07754c54f2802cb17e32cdf25001931a",
+        "configuration_digest": "sha256:dd34fd6fc566e5ecbfc3a90786e4c44d6c5ed07ad734dccfa6f41495617c1b8d"
+      },
+      "action_type": "ROUTE_TO_APPROVED_MODEL_REVISION",
+      "desired_identity": {
+        "image_digest": "sha256:d648628d1edf60e2a5320859dd8b8c080ed1b337cccd8890483f80784a95b4a6",
+        "model_digest": "sha256:7ddc06f0850f648bcfa90f97054d15049f268f2d606dd43b05e0de45da5eb2cd",
+        "feature_schema_digest": "sha256:85174b5167f1832a420f1e304ff4370b07754c54f2802cb17e32cdf25001931a",
+        "configuration_digest": "sha256:dd34fd6fc566e5ecbfc3a90786e4c44d6c5ed07ad734dccfa6f41495617c1b8d"
+      }
+    },
+    "evidence_ids": [
+      "ev-bcab2203cc04472ebbd80031ce83e58e"
+    ],
+    "rationale": "The Deployment 'taxi-inference' has a high error rate (0.0) in the incident window, indicating a potential issue with the model or inference service. The MAE (Mean Absolute Error) is also high (601.6044836988168 seconds), suggesting that the predictions are not accurate. The setup is the same frozen witness sample and offered rate, which suggests that the issue is not due to changes in the workload or environment."
+  },
+  "workflow": {
+    "run_id": "3a3af1f3-21bf-4f34-b39d-b0470ced66c4",
+    "incident_id": "local-wrong-model-003",
+    "action_id": "action-c9d654d48e1d888d48f30411ef5fe01f",
+    "synthetic": false,
+    "dry_run": false,
+    "started_at": "2026-12-07T08:22:08.441487+00:00",
+    "incident_started_at": "2026-12-07T08:20:52.696691+00:00",
+    "policy_status": "APPROVED",
+    "execution_status": "APPLIED",
+    "mutation_state": "APPLIED",
+    "configuration_restored": true,
+    "service_verified": false,
+    "formal_verification_status": "INCONCLUSIVE",
+    "status": "RECOVERY_APPLIED_UNVERIFIED",
+    "reason_codes": [
+      "FORMAL_VERIFICATION_INCOMPLETE"
+    ],
+    "operational_status": "PASS",
+    "verification_report": "verification/verification_report.json",
+    "elapsed_seconds": 328.451792,
+    "finished_at": "2026-12-07T08:26:21.148489+00:00"
+  },
+  "cleanup": {
+    "model_before_manual_cleanup": "xgboost",
+    "count_as_autonomous_recovery": false,
+    "healthy_identity_confirmed": true
+  },
+  "preflight": {
+    "status": "READY",
+    "reason_codes": [
+      "PREFLIGHT_READY"
+    ]
+  },
+  "execution": {
+    "status": "APPLIED",
+    "reason_codes": [
+      "APPROVED_ACTION_APPLIED"
+    ],
+    "started_at": "2026-12-07T08:22:09.072544Z",
+    "finished_at": "2026-12-07T08:22:18.820038Z",
+    "mutation_state": "APPLIED"
+  },
+  "post_repair": {
+    "operational_status": "PASS",
+    "formal_verification_status": "INCONCLUSIVE",
+    "quality_calibration_status": "REQUIRED",
+    "service_verified": false,
+    "ordered_windows": true,
+    "windows": [
+      {
+        "name": "window_1",
+        "gates": {
+          "post_execution": true,
+          "valid_window": true,
+          "minimum_duration": true,
+          "state_stable": true,
+          "response_identity_matches": true,
+          "complete_observations": true,
+          "minimum_offered_requests": true,
+          "error_rate": true,
+          "latency": true,
+          "distinct_witness_examples": true,
+          "throughput": true
+        },
+        "quality_status": "INCONCLUSIVE",
+        "offered_requests": 200,
+        "successful_requests": 200,
+        "error_rate": 0.0,
+        "p95_latency_ms": 41.67130000132602,
+        "mae_seconds": 517.9985989379883,
+        "rmse_seconds": 778.700113626204,
+        "successful_throughput_rps": 3.3329580866922104,
+        "duration_seconds": 60.00675520000004
+      },
+      {
+        "name": "window_2",
+        "gates": {
+          "post_execution": true,
+          "valid_window": true,
+          "minimum_duration": true,
+          "state_stable": true,
+          "response_identity_matches": true,
+          "complete_observations": true,
+          "minimum_offered_requests": true,
+          "error_rate": true,
+          "latency": true,
+          "distinct_witness_examples": true,
+          "throughput": true
+        },
+        "quality_status": "INCONCLUSIVE",
+        "offered_requests": 200,
+        "successful_requests": 200,
+        "error_rate": 0.0,
+        "p95_latency_ms": 43.70800000106101,
+        "mae_seconds": 517.9985989379883,
+        "rmse_seconds": 778.700113626204,
+        "successful_throughput_rps": 3.333260440482874,
+        "duration_seconds": 60.00131210000109
+      },
+      {
+        "name": "soak",
+        "gates": {
+          "post_execution": true,
+          "valid_window": true,
+          "minimum_duration": true,
+          "state_stable": true,
+          "response_identity_matches": true,
+          "complete_observations": true,
+          "minimum_offered_requests": true,
+          "error_rate": true,
+          "latency": true,
+          "distinct_witness_examples": true,
+          "throughput": true
+        },
+        "quality_status": "INCONCLUSIVE",
+        "offered_requests": 400,
+        "successful_requests": 400,
+        "error_rate": 0.0,
+        "p95_latency_ms": 33.79830000267248,
+        "mae_seconds": 517.9985989379883,
+        "rmse_seconds": 778.700113626204,
+        "successful_throughput_rps": 3.33287859260072,
+        "duration_seconds": 120.01637290000144
+      }
+    ]
+  },
+  "local_source_changes": [
+    "local_executor_snapshot_retry.patch"
+  ],
+  "result_note": "Exploratory local episode on a new witness subset. No hidden label was supplied to the local LLM. Operational and formal verification are separate. Manual cleanup is excluded from recovery results."
+}

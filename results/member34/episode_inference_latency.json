@@ -1,0 +1,495 @@
+{
+  "incident_id": "local-episode-d450faff74524d41",
+  "fault": "INFERENCE_LATENCY",
+  "mode": "LIVE",
+  "provider": "llama-local",
+  "stage": "LOCAL_KUBERNETES_PILOT",
+  "seed": 101,
+  "healthy": {
+    "started_at": "2026-12-07T14:59:22.862378+00:00",
+    "finished_at": "2026-12-07T15:00:22.874638+00:00",
+    "offered_requests": 202,
+    "successful_requests": 202,
+    "error_rate": 0.0,
+    "successful_throughput_rps": 3.3659796141274247,
+    "p95_latency_ms": 16.896000000997446,
+    "mae_seconds": 517.0073118304263,
+    "rmse_seconds": 776.0923610548089
+  },
+  "status": "VERIFIED_RECOVERY",
+  "calibration": {
+    "method": "September 2025 disjoint calibration split; P95 of 2000 bootstrap means of 200 errors plus 10% margin.",
+    "seed": 301,
+    "calibration_size": 400,
+    "absolute_mae_ceiling_seconds": 571,
+    "maximum_relative_mae_degradation": 0.1,
+    "mae_seconds": 461.0755364990234,
+    "rmse_seconds": 652.5235839630244,
+    "source": "NYC TLC September 2025 Yellow Taxi Trip Records",
+    "source_sha256": "cd39b9901f01d1fd752d45cbaec91ee5f68c4dddf9e261e938c1dbab404644c7",
+    "witness_sha256": "ed498b91ea228a954f2cb64fe90c0c5b0604892a118c670022249d377359b73c",
+    "scope": "Local pilot config. No audit records used."
+  },
+  "arm_mapping": "Deadline mapping B4=Llama, local pilot only.",
+  "incident_started_at": "2026-12-07T15:09:06.863386+00:00",
+  "faulty": {
+    "started_at": "2026-12-07T15:09:18.946966+00:00",
+    "finished_at": "2026-12-07T15:10:19.427389+00:00",
+    "offered_requests": 202,
+    "successful_requests": 202,
+    "error_rate": 0.0,
+    "successful_throughput_rps": 3.3399242439373484,
+    "p95_latency_ms": 767.6004999957513,
+    "mae_seconds": 517.0073118304263,
+    "rmse_seconds": 776.0923610548089
+  },
+  "ranked_diagnosis": {
+    "schema_version": "1.0.0",
+    "record_id": "diagnosis-14bb49c0609792c5f2a66daaf11877cb",
+    "context": {
+      "incident_id": "local-episode-d450faff74524d41",
+      "scenario_id": "pilot-d450faff74524d41",
+      "experiment_arm": "B4",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-07T15:10:23.517694Z",
+    "source": "member4",
+    "synthetic": false,
+    "record_type": "RankedDiagnosis",
+    "track": "LIVE_REMEDIATION",
+    "model_id": "llama-local",
+    "candidates": [
+      {
+        "rank": 1,
+        "entity_kind": "Deployment",
+        "entity_id": "taxi-inference",
+        "namespace": "verimlops-research",
+        "confidence": 0.8,
+        "explanation": "The Deployment 'taxi-inference' has a high latency of 767.6 ms, which is 50% higher than the previous window. This is likely due to the increased error rate of 0.0, which indicates that all requests were successful, but the MAE (Mean Absolute Error) is 517.0 seconds, indicating a significant prediction error."
+      }
+    ],
+    "evidence_ids": [
+      "ev-db8304f7921c4e678ba2e16e6ce29952"
+    ]
+  },
+  "diagnosis_rank_metrics": {
+    "recall_at_1": 1,
+    "recall_at_3": 1,
+    "mrr": 1.0
+  },
+  "usage": {
+    "model": "llama3.1:8b",
+    "latency_ms": 2821.147900001961,
+    "input_tokens": 4199,
+    "output_tokens": 169,
+    "estimated_cost_usd": null
+  },
+  "proposal": {
+    "schema_version": "1.0.0",
+    "record_id": "proposal-9a84b0993046f43ff5434a45cf264eab",
+    "context": {
+      "incident_id": "local-episode-d450faff74524d41",
+      "scenario_id": "pilot-d450faff74524d41",
+      "experiment_arm": "B4",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-07T15:10:23.517694Z",
+    "source": "member4",
+    "synthetic": false,
+    "record_type": "ActionProposal",
+    "action_id": "action-17f8a7165872c017348f4f2340a327c6",
+    "proposer_id": "llama-local",
+    "idempotency_key": "idem-17f8a7165872c017348f4f2340a327c6",
+    "attempt": 1,
+    "action": {
+      "target": {
+        "namespace": "verimlops-research",
+        "kind": "Deployment",
+        "name": "taxi-inference"
+      },
+      "expected_identity": {
+        "image_digest": "sha256:8d7be32669030708ef3776e60e40ec1887afd296d4f33c7b2dc0f185b6858270",
+        "model_digest": "sha256:7ddc06f0850f648bcfa90f97054d15049f268f2d606dd43b05e0de45da5eb2cd",
+        "feature_schema_digest": "sha256:85174b5167f1832a420f1e304ff4370b07754c54f2802cb17e32cdf25001931a",
+        "configuration_digest": "sha256:8f0cc8bbc5934910d44587190045c839f24ce8e2f77f07fe6d2760fc93a4c561"
+      },
+      "action_type": "RESTORE_APPROVED_CONFIGURATION",
+      "desired_identity": {
+        "image_digest": "sha256:8d7be32669030708ef3776e60e40ec1887afd296d4f33c7b2dc0f185b6858270",
+        "model_digest": "sha256:7ddc06f0850f648bcfa90f97054d15049f268f2d606dd43b05e0de45da5eb2cd",
+        "feature_schema_digest": "sha256:85174b5167f1832a420f1e304ff4370b07754c54f2802cb17e32cdf25001931a",
+        "configuration_digest": "sha256:8d6e33ccf0c1a162e52c3b1e197ed2b49f92996e62437e9b37e4ed7f0bd6138b"
+      }
+    },
+    "evidence_ids": [
+      "ev-db8304f7921c4e678ba2e16e6ce29952"
+    ],
+    "rationale": "The Deployment 'taxi-inference' has a high latency of 767.6 ms, which is 50% higher than the previous window. This is likely due to the increased error rate of 0.0, which indicates that all requests were successful, but the MAE (Mean Absolute Error) is 517.0 seconds, indicating a significant prediction error."
+  },
+  "proposal_schema_valid": true,
+  "workflow": {
+    "run_id": "7f001663-4be8-4898-b7a0-f007acd1628f",
+    "incident_id": "local-episode-d450faff74524d41",
+    "action_id": "action-17f8a7165872c017348f4f2340a327c6",
+    "synthetic": false,
+    "dry_run": false,
+    "started_at": "2026-12-07T15:10:23.532537+00:00",
+    "incident_started_at": "2026-12-07T15:09:06.863386+00:00",
+    "policy_status": "APPROVED",
+    "execution_status": "APPLIED",
+    "mutation_state": "APPLIED",
+    "configuration_restored": true,
+    "service_verified": true,
+    "formal_verification_status": "PASS",
+    "status": "VERIFIED_RECOVERY",
+    "reason_codes": [
+      "INDEPENDENT_VERIFICATION_PASS"
+    ],
+    "operational_status": "PASS",
+    "verification_report": "verification/verification_report.json",
+    "elapsed_seconds": 332.969978,
+    "finished_at": "2026-12-07T15:14:39.833370+00:00"
+  },
+  "policy_decision": {
+    "schema_version": "1.0.0",
+    "record_id": "policy-action-17f8a7165872c017348f4f2340a327c6-1",
+    "context": {
+      "incident_id": "local-episode-d450faff74524d41",
+      "scenario_id": "pilot-d450faff74524d41",
+      "experiment_arm": "B4",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-07T15:10:23.813849Z",
+    "source": "independent-policy-controller",
+    "synthetic": false,
+    "record_type": "PolicyDecision",
+    "action_id": "action-17f8a7165872c017348f4f2340a327c6",
+    "proposal_digest": "sha256:35ec634c3e67455785e0ca0fe4dc2cd9374bae3f0021a0585bed29037d559fcb",
+    "policy_version": "local-three-fault-pilot-v1",
+    "status": "APPROVED",
+    "reason_codes": [
+      "POLICY_APPROVED"
+    ],
+    "checkpoint_id": "state-0d3d51ef-9acc-44af-aa34-0a380381179c",
+    "expires_at": "2026-12-07T15:10:53.813849Z"
+  },
+  "preflight": {
+    "schema_version": "1.0.0",
+    "record_id": "preflight-3a7d61b6-919e-4fe0-86db-85a372e40fa7",
+    "context": {
+      "incident_id": "local-episode-d450faff74524d41",
+      "scenario_id": "pilot-d450faff74524d41",
+      "experiment_arm": "B4",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-07T15:10:24.187538Z",
+    "source": "member3-kubernetes-executor",
+    "synthetic": false,
+    "record_type": "PreflightReport",
+    "action_id": "action-17f8a7165872c017348f4f2340a327c6",
+    "status": "READY",
+    "reason_codes": [
+      "PREFLIGHT_READY"
+    ]
+  },
+  "execution": {
+    "schema_version": "1.0.0",
+    "record_id": "execution-801f1fa8-396f-4343-b4a7-e739610f9e56",
+    "context": {
+      "incident_id": "local-episode-d450faff74524d41",
+      "scenario_id": "pilot-d450faff74524d41",
+      "experiment_arm": "B4",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-07T15:10:36.504321Z",
+    "source": "member3-kubernetes-executor",
+    "synthetic": false,
+    "record_type": "ActionExecutionRecord",
+    "action_id": "action-17f8a7165872c017348f4f2340a327c6",
+    "proposal_id": "proposal-9a84b0993046f43ff5434a45cf264eab",
+    "idempotency_key": "idem-17f8a7165872c017348f4f2340a327c6",
+    "request_digest": "sha256:cca451fb1160070a35971d3b98a9cc065d9184986ab387c9cbf46367c8565aaa",
+    "started_at": "2026-12-07T15:10:24.195469Z",
+    "finished_at": "2026-12-07T15:10:36.504321Z",
+    "status": "APPLIED",
+    "mutation_state": "APPLIED",
+    "before_snapshot_id": "state-0d3d51ef-9acc-44af-aa34-0a380381179c",
+    "after_snapshot": {
+      "schema_version": "1.0.0",
+      "record_id": "state-bd54f2a9-d590-4f11-b48f-44082a050fd1",
+      "context": {
+        "incident_id": "local-episode-d450faff74524d41",
+        "scenario_id": "pilot-d450faff74524d41",
+        "experiment_arm": "B4",
+        "workload_seed": 101
+      },
+      "timestamp": "2026-12-07T15:10:36.504271Z",
+      "source": "member3-kubernetes-state",
+      "synthetic": false,
+      "record_type": "StateSnapshot",
+      "resource": {
+        "namespace": "verimlops-research",
+        "kind": "Deployment",
+        "name": "taxi-inference"
+      },
+      "identity": {
+        "image_digest": "sha256:8d7be32669030708ef3776e60e40ec1887afd296d4f33c7b2dc0f185b6858270",
+        "model_digest": "sha256:7ddc06f0850f648bcfa90f97054d15049f268f2d606dd43b05e0de45da5eb2cd",
+        "feature_schema_digest": "sha256:85174b5167f1832a420f1e304ff4370b07754c54f2802cb17e32cdf25001931a",
+        "configuration_digest": "sha256:8d6e33ccf0c1a162e52c3b1e197ed2b49f92996e62437e9b37e4ed7f0bd6138b"
+      },
+      "resource_version": "9925",
+      "generation": 14,
+      "observed_generation": 14,
+      "desired_replicas": 1,
+      "ready_replicas": 1
+    },
+    "reason_codes": [
+      "APPROVED_ACTION_APPLIED"
+    ]
+  },
+  "verification": {
+    "operational_status": "PASS",
+    "formal_verification_status": "PASS",
+    "service_verified": true,
+    "quality_calibration_status": "FROZEN",
+    "windows": [
+      {
+        "name": "window_1",
+        "offered_requests": 202,
+        "successful_requests": 202,
+        "error_rate": 0.0,
+        "p95_latency_ms": 16.802099999040365,
+        "mae_seconds": 517.0073118304263,
+        "rmse_seconds": 776.0923610548089,
+        "successful_throughput_rps": 3.366480848145496,
+        "independent_status": "PASS",
+        "independent_gates": [
+          {
+            "gate": "FRESHNESS",
+            "status": "PASS",
+            "reason_codes": [
+              "EVIDENCE_FRESH"
+            ]
+          },
+          {
+            "gate": "STATE",
+            "status": "PASS",
+            "reason_codes": [
+              "STATE_MATCH"
+            ]
+          },
+          {
+            "gate": "WORKLOAD",
+            "status": "PASS",
+            "reason_codes": [
+              "WORKLOAD_SUFFICIENT"
+            ]
+          },
+          {
+            "gate": "ERRORS",
+            "status": "PASS",
+            "reason_codes": [
+              "ERROR_RATE_ACCEPTABLE"
+            ]
+          },
+          {
+            "gate": "LATENCY",
+            "status": "PASS",
+            "reason_codes": [
+              "P95_LATENCY_ACCEPTABLE"
+            ]
+          },
+          {
+            "gate": "THROUGHPUT",
+            "status": "PASS",
+            "reason_codes": [
+              "THROUGHPUT_ACCEPTABLE"
+            ]
+          },
+          {
+            "gate": "QUALITY",
+            "status": "PASS",
+            "reason_codes": [
+              "REGRESSION_QUALITY_ACCEPTABLE"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "window_2",
+        "offered_requests": 202,
+        "successful_requests": 202,
+        "error_rate": 0.0,
+        "p95_latency_ms": 17.801299996790476,
+        "mae_seconds": 517.0073118304263,
+        "rmse_seconds": 776.0923610548089,
+        "successful_throughput_rps": 3.366448986464774,
+        "independent_status": "PASS",
+        "independent_gates": [
+          {
+            "gate": "FRESHNESS",
+            "status": "PASS",
+            "reason_codes": [
+              "EVIDENCE_FRESH"
+            ]
+          },
+          {
+            "gate": "STATE",
+            "status": "PASS",
+            "reason_codes": [
+              "STATE_MATCH"
+            ]
+          },
+          {
+            "gate": "WORKLOAD",
+            "status": "PASS",
+            "reason_codes": [
+              "WORKLOAD_SUFFICIENT"
+            ]
+          },
+          {
+            "gate": "ERRORS",
+            "status": "PASS",
+            "reason_codes": [
+              "ERROR_RATE_ACCEPTABLE"
+            ]
+          },
+          {
+            "gate": "LATENCY",
+            "status": "PASS",
+            "reason_codes": [
+              "P95_LATENCY_ACCEPTABLE"
+            ]
+          },
+          {
+            "gate": "THROUGHPUT",
+            "status": "PASS",
+            "reason_codes": [
+              "THROUGHPUT_ACCEPTABLE"
+            ]
+          },
+          {
+            "gate": "QUALITY",
+            "status": "PASS",
+            "reason_codes": [
+              "REGRESSION_QUALITY_ACCEPTABLE"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "soak",
+        "offered_requests": 402,
+        "successful_requests": 402,
+        "error_rate": 0.0,
+        "p95_latency_ms": 17.000499996356666,
+        "mae_seconds": 557.7140900721005,
+        "rmse_seconds": 848.6559118627492,
+        "successful_throughput_rps": 3.3496999924945117,
+        "independent_status": "PASS",
+        "independent_gates": [
+          {
+            "gate": "FRESHNESS",
+            "status": "PASS",
+            "reason_codes": [
+              "EVIDENCE_FRESH"
+            ]
+          },
+          {
+            "gate": "STATE",
+            "status": "PASS",
+            "reason_codes": [
+              "STATE_MATCH"
+            ]
+          },
+          {
+            "gate": "WORKLOAD",
+            "status": "PASS",
+            "reason_codes": [
+              "WORKLOAD_SUFFICIENT"
+            ]
+          },
+          {
+            "gate": "ERRORS",
+            "status": "PASS",
+            "reason_codes": [
+              "ERROR_RATE_ACCEPTABLE"
+            ]
+          },
+          {
+            "gate": "LATENCY",
+            "status": "PASS",
+            "reason_codes": [
+              "P95_LATENCY_ACCEPTABLE"
+            ]
+          },
+          {
+            "gate": "THROUGHPUT",
+            "status": "PASS",
+            "reason_codes": [
+              "THROUGHPUT_ACCEPTABLE"
+            ]
+          },
+          {
+            "gate": "QUALITY",
+            "status": "PASS",
+            "reason_codes": [
+              "REGRESSION_QUALITY_ACCEPTABLE"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "independent_verification": {
+    "schema_version": "1.0.0",
+    "record_id": "verification-sustained-local-episode-d450faff74524d41",
+    "context": {
+      "incident_id": "local-episode-d450faff74524d41",
+      "scenario_id": "pilot-d450faff74524d41",
+      "experiment_arm": "B4",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-07T15:14:39.830628Z",
+    "source": "independent-verifier",
+    "synthetic": false,
+    "record_type": "VerificationDecision",
+    "status": "PASS",
+    "stage": "SUSTAINED",
+    "policy_version": "verification-local-pilot-frozen-v1",
+    "window_ids": [
+      "881ac755-3eb8-423f-abef-c3499912573e",
+      "eee2b175-0b6f-42fc-b3af-26f522be4930",
+      "c02bd365-8b4e-476d-ba7a-1a4d2a782a45"
+    ],
+    "gates": [
+      {
+        "gate": "FRESHNESS",
+        "status": "PASS",
+        "reason_codes": [
+          "SUSTAINED_RECOVERY_PASS"
+        ]
+      }
+    ],
+    "measurements": {
+      "offered_requests": 806,
+      "observed_requests": 806,
+      "distinct_witness_examples": 806,
+      "error_rate": null,
+      "p95_latency_ms": null,
+      "successful_throughput_rps": null,
+      "witness_mae_seconds": null,
+      "clean_witness_mae_seconds": 517.0073118304263
+    },
+    "reason_codes": [
+      "SUSTAINED_RECOVERY_PASS"
+    ]
+  },
+  "cleanup": {
+    "model_before_cleanup": "xgboost",
+    "count_as_autonomous_recovery": false,
+    "healthy_identity_confirmed": true,
+    "service_ready": true
+  }
+}

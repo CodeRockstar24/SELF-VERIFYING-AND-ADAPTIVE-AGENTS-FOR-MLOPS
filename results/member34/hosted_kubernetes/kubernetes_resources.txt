@@ -1,0 +1,110 @@
+Kubernetes versions
+Client Version: v1.36.1
+Kustomize Version: v5.8.1
+Server Version: v1.35.5+k3s1
+Nodes
+NAME                     STATUS   ROLES           AGE   VERSION
+k3d-verimlops-server-0   Ready    control-plane   10h   v1.35.5+k3s1
+Resources in research namespace
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/grafana          1/1     1            1           10h
+deployment.apps/jaeger           1/1     1            1           10h
+deployment.apps/mlflow           1/1     1            1           9h
+deployment.apps/otel-collector   1/1     1            1           10h
+deployment.apps/postgres         1/1     1            1           9h
+deployment.apps/prometheus       1/1     1            1           10h
+deployment.apps/taxi-api         1/1     1            1           10h
+deployment.apps/taxi-features    1/1     1            1           10h
+deployment.apps/taxi-inference   1/1     1            1           10h
+
+NAME                                  READY   STATUS    RESTARTS   AGE
+pod/grafana-6d6d59c476-crrbw          1/1     Running   0          10h
+pod/jaeger-77b5788d8b-9dzc4           1/1     Running   0          10h
+pod/mlflow-85454b99fb-9sdgj           1/1     Running   0          9h
+pod/otel-collector-7cc4bc875c-6xq87   1/1     Running   0          10h
+pod/postgres-7c7469b496-r4hk9         1/1     Running   0          9h
+pod/prometheus-6587584dfc-49q77       1/1     Running   0          10h
+pod/taxi-api-67f6b46c58-rw9jm         1/1     Running   0          10h
+pod/taxi-features-7d979fff9f-f4c7b    1/1     Running   0          3m58s
+pod/taxi-inference-68c869c6db-pdtd5   1/1     Running   0          18m
+
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                       AGE
+service/grafana          ClusterIP   10.43.214.247   <none>        3000/TCP                      10h
+service/jaeger           ClusterIP   10.43.244.193   <none>        16686/TCP,4317/TCP,4318/TCP   10h
+service/mlflow           ClusterIP   10.43.190.78    <none>        5000/TCP                      9h
+service/otel-collector   ClusterIP   10.43.39.23     <none>        4317/TCP,4318/TCP,8889/TCP    10h
+service/postgres         ClusterIP   10.43.116.142   <none>        5432/TCP                      9h
+service/prometheus       ClusterIP   10.43.149.224   <none>        9090/TCP                      10h
+service/taxi-api         ClusterIP   10.43.62.60     <none>        8000/TCP                      10h
+service/taxi-features    ClusterIP   10.43.148.201   <none>        8000/TCP                      10h
+service/taxi-inference   ClusterIP   10.43.47.22     <none>        8000/TCP                      10h
+Inference deployment observations
+Name:                   taxi-inference
+Namespace:              verimlops-research
+CreationTimestamp:      Sun, 06 Dec 2026 23:42:51 -0800
+Labels:                 <none>
+Annotations:            deployment.kubernetes.io/revision: 40
+Selector:               app=taxi-inference
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app=taxi-inference
+  Containers:
+   taxi-inference:
+    Image:      verimlops-serving:verified-local
+    Port:       8000/TCP
+    Host Port:  0/TCP
+    Command:
+      python
+      -m
+      uvicorn
+    Args:
+      app:app
+      --app-dir
+      /app/taxi-inference
+      --host
+      0.0.0.0
+      --port
+      8000
+    Limits:
+      cpu:     1
+      memory:  768Mi
+    Requests:
+      cpu:      200m
+      memory:   256Mi
+    Liveness:   http-get http://:8000/health/live delay=15s timeout=1s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:8000/health/ready delay=5s timeout=1s period=5s #success=1 #failure=3
+    Environment:
+      ACTIVE_MODEL:     xgboost
+      SERVING_POD_UID:   (v1:metadata.uid)
+    Mounts:             <none>
+  Volumes:              <none>
+  Node-Selectors:       <none>
+  Tolerations:          <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  taxi-inference-67577b7ff (0/0 replicas created), taxi-inference-5fdcf6cf5b (0/0 replicas created), taxi-inference-764b4498c (0/0 replicas created), taxi-inference-5794b9f89f (0/0 replicas created)
+NewReplicaSet:   taxi-inference-68c869c6db (1/1 replicas created)
+Events:
+  Type    Reason             Age                  From                   Message
+  ----    ------             ----                 ----                   -------
+  Normal  ScalingReplicaSet  50m (x7 over 162m)   deployment-controller  Scaled up replica set taxi-inference-764b4498c from 0 to 1
+  Normal  ScalingReplicaSet  48m (x7 over 161m)   deployment-controller  Scaled down replica set taxi-inference-764b4498c from 1 to 0
+  Normal  ScalingReplicaSet  44m (x12 over 162m)  deployment-controller  Scaled down replica set taxi-inference-68c869c6db from 1 to 0
+  Normal  ScalingReplicaSet  36m (x14 over 168m)  deployment-controller  Scaled up replica set taxi-inference-68c869c6db from 0 to 1
+  Normal  ScalingReplicaSet  20m (x9 over 157m)   deployment-controller  Scaled up replica set taxi-inference-5794b9f89f from 0 to 1
+  Normal  ScalingReplicaSet  18m (x9 over 155m)   deployment-controller  Scaled down replica set taxi-inference-5794b9f89f from 1 to 0
+Recent inference health requests
+INFO:     10.42.0.1:46826 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.42.0.11:55808 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.42.0.1:38476 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.42.0.11:60436 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.42.0.1:38478 - "GET /health/live HTTP/1.1" 200 OK
+INFO:     10.42.0.1:38492 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.42.0.11:60444 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     10.42.0.1:60828 - "GET /health/ready HTTP/1.1" 200 OK

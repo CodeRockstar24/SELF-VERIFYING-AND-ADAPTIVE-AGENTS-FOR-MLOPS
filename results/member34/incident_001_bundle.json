@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0.0",
+  "record_id": "incident-bundle-001",
+  "context": {
+    "incident_id": "incident-sample-001",
+    "scenario_id": "sample-001-diagnosis",
+    "experiment_arm": "B1",
+    "workload_seed": 101
+  },
+  "timestamp": "2026-12-03T22:30:15.401463Z",
+  "source": "member3",
+  "synthetic": false,
+  "record_type": "IncidentBundle",
+  "resource": {
+    "namespace": "verimlops-research",
+    "kind": "Deployment",
+    "name": "taxi-inference"
+  },
+  "observed_state": {
+    "schema_version": "1.0.0",
+    "record_id": "snapshot-001",
+    "context": {
+      "incident_id": "incident-sample-001",
+      "scenario_id": "sample-001-diagnosis",
+      "experiment_arm": "B1",
+      "workload_seed": 101
+    },
+    "timestamp": "2026-12-03T22:30:15.401463Z",
+    "source": "member3",
+    "synthetic": false,
+    "record_type": "StateSnapshot",
+    "resource": {
+      "namespace": "verimlops-research",
+      "kind": "Deployment",
+      "name": "taxi-inference"
+    },
+    "identity": {
+      "image_digest": "sha256:851e47799fe5e8a98bf69d1cb84e1eaf8afd2c49d9080322be36999c00ff81bd",
+      "model_digest": "sha256:58843ff55822aa9ec8a9ff021540aa67155a7903bbdd4c6e262c413b91e77551",
+      "feature_schema_digest": "sha256:85174b5167f1832a420f1e304ff4370b07754c54f2802cb17e32cdf25001931a",
+      "configuration_digest": "sha256:dd34fd6fc566e5ecbfc3a90786e4c44d6c5ed07ad734dccfa6f41495617c1b8d"
+    },
+    "resource_version": "2157",
+    "generation": 3,
+    "observed_generation": 3,
+    "desired_replicas": 1,
+    "ready_replicas": 1
+  },
+  "symptoms": [
+    "PREDICTION_ANOMALY",
+    "HIGH_ERROR_RATE",
+    "HIGH_LATENCY"
+  ],
+  "evidence": [
+    {
+      "schema_version": "1.0.0",
+      "record_id": "deployment-model-state",
+      "context": {
+        "incident_id": "incident-sample-001",
+        "scenario_id": "sample-001-diagnosis",
+        "experiment_arm": "B1",
+        "workload_seed": 101
+      },
+      "timestamp": "2026-12-03T22:30:15.401463Z",
+      "source": "member3",
+      "synthetic": false,
+      "record_type": "EvidenceReference",
+      "evidence_id": "ev-2b170c2211dfcade1fa416297e4953df",
+      "kind": "STATE",
+      "visibility": "diagnostic",
+      "content_digest": "sha256:2b170c2211dfcade1fa416297e4953df9d1dc827bc2a4d7056bfec90acd9a8c8",
+      "observed_at": "2026-12-03T22:30:15.401463Z"
+    },
+    {
+      "schema_version": "1.0.0",
+      "record_id": "metrics-window-1",
+      "context": {
+        "incident_id": "incident-sample-001",
+        "scenario_id": "sample-001-diagnosis",
+        "experiment_arm": "B1",
+        "workload_seed": 101
+      },
+      "timestamp": "2026-12-03T22:15:34.532919Z",
+      "source": "member3",
+      "synthetic": false,
+      "record_type": "EvidenceReference",
+      "evidence_id": "ev-4e91309c62f65927012274a57ad265d4",
+      "kind": "METRICS",
+      "visibility": "diagnostic",
+      "content_digest": "sha256:4e91309c62f65927012274a57ad265d4d67ea20d313a6ca1393ad436068aaa9f",
+      "observed_at": "2026-12-03T22:15:34.532919Z"
+    },
+    {
+      "schema_version": "1.0.0",
+      "record_id": "metrics-window-2",
+      "context": {
+        "incident_id": "incident-sample-001",
+        "scenario_id": "sample-001-diagnosis",
+        "experiment_arm": "B1",
+        "workload_seed": 101
+      },
+      "timestamp": "2026-12-03T22:19:30.032682Z",
+      "source": "member3",
+      "synthetic": false,
+      "record_type": "EvidenceReference",
+      "evidence_id": "ev-86009e510502aa382808d8ada69b7473",
+      "kind": "METRICS",
+      "visibility": "diagnostic",
+      "content_digest": "sha256:86009e510502aa382808d8ada69b7473e37e7cd73836e19c2963ecbfe9b507c6",
+      "observed_at": "2026-12-03T22:19:30.032682Z"
+    }
+  ]
+}

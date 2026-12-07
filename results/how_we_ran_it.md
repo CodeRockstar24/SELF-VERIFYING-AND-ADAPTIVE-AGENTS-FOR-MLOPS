@@ -24,7 +24,7 @@
 
 ## Reproduce the run
 
-The launcher, verifier, detailed logs, and machine-readable records are in the project’s integration checkout on `member3-member4-integration`. Reproducing the experiment requires that checkout, the pretrained local taxi platform, the frozen verification configuration, restricted local Kubernetes credentials, and four API keys in an ignored local `.env` file.
+The launcher, verifier, detailed logs, and machine-readable records are available on [the default branch](../README.md). Reproducing the experiment requires the pretrained local taxi platform, a frozen verification configuration, restricted local Kubernetes credentials, and four API keys in an ignored local `.env` file. Follow the [platform setup](member34/reproduction/README.md) and the [live benchmark guide](member34/hosted_kubernetes/reproduction.md) first.
 
 From the integration checkout in PowerShell, with the taxi API forwarded locally on port 18000, run the following commands with your own new run ID and output path.
 
@@ -34,6 +34,6 @@ python results/member34/reproduction/run_live_episode_matrix.py --env member4/.e
 python results/member34/reproduction/audit_final_deployment.py --episode-results <results-directory>/episode_results.jsonl --output <results-directory>/final_audit.json
 ```
 
-An initial startup attempt encountered a temporary HTTP 503 before a model call. The completed results come from the restarted set of tests. The startup attempt is preserved with the detailed records in the integration checkout.
+An initial startup attempt encountered a temporary HTTP 503 before a model call. The completed results come from the restarted set of tests. [Startup attempt record](member34/hosted_kubernetes/startup_attempt.json)
 
 [Back to the experiment summary](experiment_summary.md)

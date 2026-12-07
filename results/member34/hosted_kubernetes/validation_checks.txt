@@ -1,0 +1,8 @@
+pytest -q tests member4/tests
+........................................................................ [ 94%]
+....                                                                     [100%]
+76 passed in 6.65s
+ruff check .
+All checks passed!
+mypy
+Success: no issues found in 42 source files

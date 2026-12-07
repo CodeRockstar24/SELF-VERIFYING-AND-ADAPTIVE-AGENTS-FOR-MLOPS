@@ -81,6 +81,7 @@ async def send_request(
                 "model_digest": result["model_digest"],
                 "feature_schema_digest":
                     result["feature_schema_digest"],
+                "serving_pod_uid": result.get("serving_pod_uid"),
                 "status": "SUCCESS",
             })
 

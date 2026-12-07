@@ -1,0 +1,43 @@
+VeriMLOps Member 3 local smoke test, 2026-12-06 23:49:08 -08:00
+Commit: 40ffe61
+Python 3.14.10
+Docker 29.8.1
+k3d version v5.9.0
+k3s version v1.35.5-k3s1 (default)
+NAME                     STATUS   ROLES           AGE     VERSION
+k3d-verimlops-server-0   Ready    control-plane   9m23s   v1.35.5+k3s1
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/grafana          1/1     1            1           8m29s
+deployment.apps/jaeger           1/1     1            1           8m29s
+deployment.apps/mlflow           1/1     1            1           4m52s
+deployment.apps/otel-collector   1/1     1            1           8m29s
+deployment.apps/postgres         1/1     1            1           4m53s
+deployment.apps/prometheus       1/1     1            1           8m29s
+deployment.apps/taxi-api         1/1     1            1           6m36s
+deployment.apps/taxi-features    1/1     1            1           6m36s
+deployment.apps/taxi-inference   1/1     1            1           6m36s
+
+NAME                                  READY   STATUS    RESTARTS   AGE
+pod/grafana-6d6d59c476-crrbw          1/1     Running   0          8m29s
+pod/jaeger-77b5788d8b-9dzc4           1/1     Running   0          8m29s
+pod/mlflow-85454b99fb-9sdgj           1/1     Running   0          75s
+pod/otel-collector-7cc4bc875c-6xq87   1/1     Running   0          8m29s
+pod/postgres-7c7469b496-r4hk9         1/1     Running   0          4m53s
+pod/prometheus-6587584dfc-49q77       1/1     Running   0          8m29s
+pod/taxi-api-67f6b46c58-rw9jm         1/1     Running   0          6m35s
+pod/taxi-features-7d979fff9f-plnhb    1/1     Running   0          6m35s
+pod/taxi-inference-67577b7ff-mr7b8    1/1     Running   0          6m35s
+MLflow local deployment override: memory limit 3 GiB; no restarts on replacement pod.
+Prediction API HTTP 200
+Grafana HTTP 200
+Prometheus HTTP 200
+Jaeger HTTP 200
+MLflow HTTP 200
+Prediction response: {"request_id":"860e789d-8588-4ba2-98c5-1e171316d298","trip_duration_seconds":1072.322998046875,"model":"xgboost","model_digest":"sha256:7ddc06f0850f648bcfa90f97054d15049f268f2d606dd43b05e0de45da5eb2cd","feature_schema_digest":"sha256:85174b5167f1832a420f1e304ff4370b07754c54f2802cb17e32cdf25001931a"}
+Prometheus target: otel-collector:8889 up
+Prometheus target: localhost:9090 up
+Prometheus target: taxi-inference:8000 up
+Prometheus target: taxi-api:8000 up
+Prometheus target: taxi-features:8000 up
+Jaeger services: taxi-api, taxi-features, taxi-inference, jaeger-all-in-one
+## feature/member3-mlops...origin/feature/member3-mlops
