@@ -59,3 +59,15 @@ The recorded demo runs offline. For Kubernetes and hosted-provider reproduction,
 | [`research`](research/) | Methodology, limitations, prior work and interface specification |
 
 [MIT License](LICENSE)
+
+## How to explain the benchmark in a presentation
+
+Each row is one agent setup tested on the same three faults. **Top-1** counts how often it put the correct component first. **Top-3** counts how often the correct component appeared anywhere in its first three choices. **MRR** averages the reciprocal rank of the correct component, so 1.000 means it ranked first every time.
+
+**Why 3/3 diagnoses and 2/3 recoveries?** Every setup identified the affected component in all three cases. The executor was authorized to repair the inference deployment, so it restored the approved model after the wrong-model fault and restored the approved configuration after the slowdown. The independent verifier confirmed both repairs. In the third case, every setup identified the feature service outage. That deployment was outside the executor’s repair scope, so the system escalated without submitting a repair. The team reset the service afterward, and that reset was excluded from the recovery count. [Run-by-run results](results/run_results.md)
+
+**Median verified recovery** is the middle time across the two successful repairs, measured from fault injection through the verifier’s checks. **Mean LLM time** is the average time spent getting a diagnosis across all three episodes. **Estimated cost** totals the model calls for those three episodes using token-based estimates. Gemini produced diagnoses fastest, Llama had the lowest estimated cost, and the ensemble took longer and cost more while matching the individual setups’ outcomes in this pilot.
+
+### What to say out loud
+
+> We tested five agent setups on the same three Kubernetes faults. Every setup identified the right component all three times. Two faults could be repaired within the executor’s permissions, and the independent verifier confirmed both repairs. The feature service outage was outside those permissions, so it was correctly diagnosed and escalated. That’s why each row shows three correct diagnoses and two verified recoveries. We ran each setup once per fault, so the results demonstrate how the system behaved in this pilot.
