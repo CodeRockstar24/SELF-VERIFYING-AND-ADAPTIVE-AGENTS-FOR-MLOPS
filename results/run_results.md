@@ -25,7 +25,7 @@ The team reset the service afterward for the next trial. Those resets were exclu
 
 ## Source data for Table 1 in the sample paper
 
-The [original benchmark CSV](llm_benchmark.csv) contains one row per live Kubernetes test. It is copied from the experiment recorded on the integration branch at commit `39511c4`. In the CSV, `B1` is GPT, `B2` is Gemini, `B3` is Claude, `B4` is Llama, and `A3` is the four-model vote.
+The [original benchmark CSV](llm_benchmark.csv) contains one row per live Kubernetes test. In the CSV, `B1` is GPT, `B2` is Gemini, `B3` is Claude, `B4` is Llama, and `A3` is the four-model vote.
 
 - **Top-1 diagnosis** counts the rows where `recall_at_1` is `1`, out of the three faults for that setup.
 - **Verified recoveries** counts the rows with `status` equal to `VERIFIED_RECOVERY`, out of the same three faults.

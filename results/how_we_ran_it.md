@@ -24,7 +24,7 @@
 
 ## Reproduce the run
 
-The launcher, verifier, detailed logs, and machine-readable records are in the separate integration checkout on `member3-member4-integration`. Commit `39511c4` contains the completed experiment. Reproducing it requires that checkout, the pretrained local taxi platform, the frozen verification configuration, restricted local Kubernetes credentials, and four API keys in an ignored local `.env` file.
+The launcher, verifier, detailed logs, and machine-readable records are in the project’s integration checkout on `member3-member4-integration`. Reproducing the experiment requires that checkout, the pretrained local taxi platform, the frozen verification configuration, restricted local Kubernetes credentials, and four API keys in an ignored local `.env` file.
 
 From the integration checkout in PowerShell, with the taxi API forwarded locally on port 18000, run the following commands with your own new run ID and output path.
 
