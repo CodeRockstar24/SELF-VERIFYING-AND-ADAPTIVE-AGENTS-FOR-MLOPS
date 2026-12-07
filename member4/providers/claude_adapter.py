@@ -1,4 +1,5 @@
 import os
+import re
 
 from anthropic import Anthropic
 
@@ -11,7 +12,11 @@ class ClaudeAdapter(BaseLLMAdapter):
 
     def __init__(self):
         api_key = get_api_key("ANTHROPIC_API_KEY")
-        self.model = os.getenv("ANTHROPIC_MODEL", "claude-haiku-4-5-20251001")
+        self.model = os.getenv(
+            "ANTHROPIC_MODEL",
+            "claude-haiku-4-5-20251001"
+        )
+
         self.client = Anthropic(
             api_key=api_key,
             timeout=30.0,
@@ -19,16 +24,40 @@ class ClaudeAdapter(BaseLLMAdapter):
             default_headers={"Accept-Encoding": "gzip"},
         )
 
-    def _complete(self, instructions: str, prompt: str) -> ProviderReply:
+    def _complete(
+        self,
+        instructions: str,
+        prompt: str
+    ) -> ProviderReply:
+
         reply = self.client.messages.create(
             model=self.model,
             max_tokens=500,
             system=instructions,
-            messages=[{"role": "user", "content": prompt}],
+            messages=[
+                {"role": "user", "content": prompt}
+            ],
         )
+
+        text = "".join(
+            block.text
+            for block in reply.content
+            if block.type == "text"
+        ).strip()
+
+        # Remove an enclosing Markdown code fence.
+        match = re.fullmatch(
+            r"```(?:json)?[ \t]*\r?\n(.*?)\r?\n```",
+            text,
+            flags=re.DOTALL | re.IGNORECASE,
+        )
+
+        if match:
+            text = match.group(1).strip()
+
         return ProviderReply(
             reply.model,
-            "".join(block.text for block in reply.content if block.type == "text"),
+            text,
             reply.usage.input_tokens,
             reply.usage.output_tokens,
         )
