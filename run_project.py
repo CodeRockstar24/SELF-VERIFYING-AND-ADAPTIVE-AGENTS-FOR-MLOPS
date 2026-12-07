@@ -8,6 +8,9 @@ import urllib.parse
 import json
 import os
 import time
+import queue
+import signal
+import atexit
 
 os.environ["PATH"] += ":/usr/local/bin:/opt/homebrew/bin"
 
@@ -20,15 +23,33 @@ WHITE = "#f8fafc"
 MUTED = "#94a3b8"
 GREEN = "#4ade80"
 BLUE = "#60a5fa"
+YELLOW = "#fbbf24"
 
 TOOLS = {
     "Prediction API": ("taxi-api", 8000, "/docs"),
     "Grafana": ("grafana", 3000, ""),
+    "MLflow": ("mlflow", 5000, ""),
     "Prometheus": ("prometheus", 9090, ""),
     "Jaeger": ("jaeger", 16686, ""),
 }
 
+HEALTH_PATHS = {
+    "Prediction API": "/health/ready",
+    "Grafana": "/api/health",
+    "MLflow": "/health",
+    "Prometheus": "/-/ready",
+    "Jaeger": "/",
+}
+
 processes = {}
+process_lock = threading.RLock()
+connection_lock = threading.Lock()
+ui_queue = queue.Queue()
+
+auto_connect = threading.Event()
+closing = threading.Event()
+
+auto_connect.set()
 
 
 def kubectl(*args):
@@ -40,17 +61,24 @@ def kubectl(*args):
             *args
         ],
         text=True,
+        stderr=subprocess.STDOUT,
         timeout=20
     )
 
 
 def request_json(url, data=None):
-    body = json.dumps(data).encode() if data else None
+    body = (
+        json.dumps(data).encode()
+        if data is not None
+        else None
+    )
 
     request = urllib.request.Request(
         url,
         data=body,
-        headers={"Content-Type": "application/json"}
+        headers={
+            "Content-Type": "application/json"
+        }
     )
 
     with urllib.request.urlopen(
@@ -59,19 +87,50 @@ def request_json(url, data=None):
         return json.loads(response.read())
 
 
+def service_available(name):
+    _, port, _ = TOOLS[name]
+
+    url = (
+        f"http://127.0.0.1:{port}"
+        f"{HEALTH_PATHS[name]}"
+    )
+
+    try:
+        with urllib.request.urlopen(
+            url, timeout=2
+        ) as response:
+            return 200 <= response.status < 300
+    except Exception:
+        return False
+
+
+def process_ui_queue():
+    while not closing.is_set():
+        try:
+            callback = ui_queue.get_nowait()
+        except queue.Empty:
+            break
+
+        callback()
+
+    if not closing.is_set():
+        root.after(100, process_ui_queue)
+
+
 def log(message):
     def update():
         output.insert(
             tk.END,
-            time.strftime("[%H:%M:%S] ") + message + "\n"
+            time.strftime("[%H:%M:%S] ")
+            + message + "\n"
         )
         output.see(tk.END)
 
-    root.after(0, update)
+    ui_queue.put(update)
 
 
 def set_value(variable, value):
-    root.after(0, lambda: variable.set(value))
+    ui_queue.put(lambda: variable.set(value))
 
 
 def background(function):
@@ -89,7 +148,7 @@ def background(function):
 
 def prometheus_query(query):
     url = (
-        "http://localhost:9090/api/v1/query?"
+        "http://127.0.0.1:9090/api/v1/query?"
         + urllib.parse.urlencode({"query": query})
     )
 
@@ -102,24 +161,45 @@ def prometheus_query(query):
     return float(results[0]["value"][1])
 
 
-def start_system():
-    log("Connecting to Kubernetes...")
+def stop_process(process):
+    if process.poll() is None:
+        process.terminate()
 
-    pods = kubectl("get", "pods")
-    log(pods)
+        try:
+            process.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
 
-    for name, (service, port, path) in TOOLS.items():
+
+def connect_service(name):
+    service, port, _ = TOOLS[name]
+
+    if closing.is_set() or not auto_connect.is_set():
+        return False
+
+    # Reuse an existing reachable endpoint.
+    if service_available(name):
+        return True
+
+    with process_lock:
         existing = processes.get(name)
 
         if existing and existing.poll() is None:
-            continue
+            stop_process(existing)
 
-        processes[name] = subprocess.Popen(
+        if closing.is_set() or not auto_connect.is_set():
+            return False
+
+        log(f"Connecting {name} on port {port}...")
+
+        process = subprocess.Popen(
             [
                 "kubectl",
                 "--context", CONTEXT,
                 "-n", NAMESPACE,
                 "port-forward",
+                "--address", "127.0.0.1",
                 f"svc/{service}",
                 f"{port}:{port}"
             ],
@@ -127,21 +207,117 @@ def start_system():
             stderr=subprocess.DEVNULL
         )
 
-    time.sleep(3)
+        processes[name] = process
 
-    refresh_status()
+    # Wait for the service instead of using
+    # a fixed startup delay.
+    for _ in range(10):
+        if closing.is_set() or not auto_connect.is_set():
+            return False
+
+        if process.poll() is not None:
+            log(
+                f"{name}: port-forward exited. "
+                "Check the deployment or local port."
+            )
+            return False
+
+        if service_available(name):
+            log(f"{name}: connected.")
+            return True
+
+        time.sleep(1)
+
+    log(f"{name}: service not ready.")
+    return False
+
+
+def start_system():
+    if not connection_lock.acquire(blocking=False):
+        return
+
+    try:
+        if closing.is_set() or not auto_connect.is_set():
+            return
+
+        set_value(connection_status, "Connecting...")
+        log("Checking Kubernetes connection...")
+
+        try:
+            kubectl("get", "pods")
+        except Exception:
+            set_value(
+                connection_status,
+                "Kubernetes unavailable"
+            )
+
+            log(
+                "Cannot reach Kubernetes. "
+                "Check Docker Desktop and the k3d cluster."
+            )
+            return
+
+        connected = 0
+
+        for name in TOOLS:
+            if closing.is_set() or not auto_connect.is_set():
+                return
+
+            if connect_service(name):
+                connected += 1
+
+        if not auto_connect.is_set():
+            return
+
+        set_value(
+            connection_status,
+            f"{connected}/{len(TOOLS)} services connected"
+        )
+
+        log(
+            f"Connection check: "
+            f"{connected}/{len(TOOLS)} services available."
+        )
+
+        refresh_status()
+
+    finally:
+        connection_lock.release()
+
+
+def monitor_connections():
+    while not closing.wait(15):
+        if not auto_connect.is_set():
+            continue
+
+        unavailable = [
+            name for name in TOOLS
+            if not service_available(name)
+        ]
+
+        if unavailable:
+            log(
+                "Reconnecting unavailable services: "
+                + ", ".join(unavailable)
+            )
+            start_system()
+
+
+def connect_button_clicked():
+    auto_connect.set()
+    background(start_system)
 
 
 def refresh_status():
     try:
         request_json(
-            "http://localhost:8000/health/ready"
+            "http://127.0.0.1:8000/health/ready"
         )
 
         set_value(health, "Ready")
 
         version = request_json(
-            "http://localhost:8000/version"
+            "http://127.0.0.1:8000/version"
         )
 
         set_value(
@@ -200,69 +376,98 @@ def refresh_status():
 
 def generate_prediction():
     try:
+        location = int(pickup_location.get())
+
+        if not 1 <= location <= 265:
+            raise ValueError
+
         data = {
             "pickup_datetime": pickup_time.get(),
-            "pickup_location_id": int(
-                pickup_location.get()
-            )
+            "pickup_location_id": location
         }
+
     except ValueError:
         messagebox.showerror(
             "Invalid input",
-            "Pickup location must be a number."
+            "Pickup location must be between 1 and 265."
         )
         return
 
     def predict():
-        log("Sending prediction request...")
+        try:
+            log("Sending prediction request...")
 
-        result = request_json(
-            "http://localhost:8000/predict",
-            data
-        )
+            result = request_json(
+                "http://127.0.0.1:8000/predict",
+                data
+            )
 
-        seconds = float(
-            result["trip_duration_seconds"]
-        )
+            seconds = float(
+                result["trip_duration_seconds"]
+            )
 
-        set_value(
-            prediction,
-            f"{seconds / 60:.2f} minutes"
-        )
+            set_value(
+                prediction,
+                f"{seconds / 60:.2f} minutes"
+            )
 
-        log(json.dumps(result, indent=2))
+            log(json.dumps(result, indent=2))
+
+        except Exception as error:
+            set_value(prediction, "Prediction failed")
+            log(f"Prediction error: {error}")
 
     background(predict)
 
 
 def open_tool(name):
     _, port, path = TOOLS[name]
-    webbrowser.open(
-        f"http://localhost:{port}{path}"
-    )
+
+    def open_service():
+        if not service_available(name):
+            auto_connect.set()
+            start_system()
+
+        if service_available(name):
+            webbrowser.open(
+                f"http://127.0.0.1:{port}{path}"
+            )
+        else:
+            log(f"{name} is currently unavailable.")
+
+    background(open_service)
+
+
+def cleanup_processes():
+    with process_lock:
+        for process in processes.values():
+            stop_process(process)
+
+        processes.clear()
 
 
 def stop_connections():
-    for process in processes.values():
-        if process.poll() is None:
-            process.terminate()
-
-    processes.clear()
+    auto_connect.clear()
+    cleanup_processes()
 
     health.set("Disconnected")
     active_model.set("Unknown")
     p95_latency.set("--")
     error_rate.set("--")
+    connection_status.set("Disconnected")
 
-    log("Local connections stopped.")
+    log("Automatic reconnection disabled.")
+    log("Dashboard-managed connections stopped.")
 
 
 def close_window():
-    for process in processes.values():
-        if process.poll() is None:
-            process.terminate()
-
+    closing.set()
+    auto_connect.clear()
+    cleanup_processes()
     root.destroy()
+
+
+atexit.register(cleanup_processes)
 
 
 root = tk.Tk()
@@ -275,6 +480,10 @@ active_model = tk.StringVar(value="Unknown")
 p95_latency = tk.StringVar(value="--")
 error_rate = tk.StringVar(value="--")
 prediction = tk.StringVar(value="No prediction yet")
+
+connection_status = tk.StringVar(
+    value="Starting..."
+)
 
 pickup_time = tk.StringVar(
     value="2025-10-15T14:30:00"
@@ -320,6 +529,14 @@ tk.Label(
     fg=MUTED
 ).pack(anchor="w")
 
+tk.Label(
+    header,
+    textvariable=connection_status,
+    font=("Arial", 12, "bold"),
+    bg=BG,
+    fg=BLUE
+).pack(anchor="w", pady=(8, 0))
+
 main = tk.Frame(root, bg=BG)
 main.pack(fill="both", expand=True, padx=25)
 
@@ -329,7 +546,7 @@ controls.pack(fill="x")
 button(
     controls,
     "Connect System",
-    lambda: background(start_system)
+    connect_button_clicked
 ).pack(side="left", padx=(0, 8))
 
 button(
@@ -474,4 +691,24 @@ output.pack(
 )
 
 root.protocol("WM_DELETE_WINDOW", close_window)
+
+signal.signal(
+    signal.SIGTERM,
+    lambda *_: ui_queue.put(close_window)
+)
+
+signal.signal(
+    signal.SIGINT,
+    lambda *_: ui_queue.put(close_window)
+)
+
+# Process background updates safely.
+root.after(100, process_ui_queue)
+
+# Automatically connect when the dashboard opens.
+root.after(500, connect_button_clicked)
+
+# Monitor and reconnect interrupted services.
+background(monitor_connections)
+
 root.mainloop()
