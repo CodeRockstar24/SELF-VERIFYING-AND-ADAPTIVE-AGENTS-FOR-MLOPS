@@ -1,0 +1,11 @@
+flowchart LR
+    U[Untrusted proposer] -->|typed proposal| C[Deterministic controller]
+    C -->|authorized request| X[Restricted executor]
+    X --> S[Serving system]
+    S -->|external probes| V[Independent verifier]
+    W[Frozen witness labels] --> V
+    P[Frozen thresholds] --> V
+    V -->|PASS / FAIL / INCONCLUSIVE| C
+    C --> A[(Immutable audit records)]
+    V --> A
+

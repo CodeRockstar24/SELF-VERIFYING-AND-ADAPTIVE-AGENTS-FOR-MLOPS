@@ -1,0 +1,92 @@
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: taxi-model-training
+  namespace: verimlops-research
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels:
+        app: taxi-model-training
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: training-worker
+          image: verimlops-ml:local
+          imagePullPolicy: Never
+          command:
+            - python
+            - -u
+            - /workspace/training/train_models.py
+          args:
+            - --model
+            - xgboost
+          env:
+            - name: MLFLOW_TRACKING_URI
+              value: http://mlflow:5000
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            - name: OMP_NUM_THREADS
+              value: "2"
+            - name: OPENBLAS_NUM_THREADS
+              value: "1"
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 1536Mi
+          volumeMounts:
+            - name: training-script
+              mountPath: /workspace/training
+              readOnly: true
+            - name: dataset-manifest
+              mountPath: /workspace/manifests
+              readOnly: true
+            - name: training-partitions
+              mountPath: /workspace/data/processed/partitions
+              readOnly: true
+            - name: training-output
+              mountPath: /workspace/models
+              subPath: models
+            - name: training-output
+              mountPath: /workspace/evaluation
+              subPath: evaluation
+            - name: training-temp
+              mountPath: /workspace/data/training_temp
+      volumes:
+        - name: training-script
+          hostPath:
+            path: /var/lib/verimlops-training/training
+            type: Directory
+        - name: dataset-manifest
+          hostPath:
+            path: /var/lib/verimlops-training/manifests
+            type: Directory
+        - name: training-partitions
+          hostPath:
+            path: /var/lib/verimlops-training/data/processed/partitions
+            type: Directory
+        - name: training-output
+          persistentVolumeClaim:
+            claimName: training-output-data
+        - name: training-temp
+          emptyDir:
+            sizeLimit: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: training-output-data
+  namespace: verimlops-research
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi

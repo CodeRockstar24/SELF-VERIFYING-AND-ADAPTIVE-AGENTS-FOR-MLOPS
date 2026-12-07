@@ -1,0 +1,488 @@
+{
+  "compensations": [],
+  "context": {
+    "experiment_arm": "B3",
+    "incident_id": "inc-synthetic-001",
+    "scenario_id": "scenario-synthetic-001",
+    "workload_seed": 42
+  },
+  "costs": [
+    {
+      "context": {
+        "experiment_arm": "B3",
+        "incident_id": "inc-synthetic-001",
+        "scenario_id": "scenario-synthetic-001",
+        "workload_seed": 42
+      },
+      "cost_usd": 0.0,
+      "input_tokens": 0,
+      "model_id": "deterministic-mock-v1",
+      "output_tokens": 0,
+      "record_id": "cost",
+      "record_type": "CostRecord",
+      "schema_version": "1.0.0",
+      "source": "synthetic-member4",
+      "synthetic": true,
+      "timestamp": "2026-12-01T20:00:05Z",
+      "tool_calls": 0
+    }
+  ],
+  "dataset": {
+    "context": {
+      "experiment_arm": "B3",
+      "incident_id": "inc-synthetic-001",
+      "scenario_id": "scenario-synthetic-001",
+      "workload_seed": 42
+    },
+    "dataset_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "partitions": [
+      {
+        "ends_at": "2025-02-01T00:00:00Z",
+        "manifest_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+        "partition_id": "part-00000000000000000000000000000001",
+        "role": "training",
+        "row_count": 1000,
+        "starts_at": "2025-01-01T00:00:00Z",
+        "target": "trip_duration",
+        "unit": "seconds"
+      },
+      {
+        "ends_at": "2025-03-01T00:00:00Z",
+        "manifest_digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+        "partition_id": "part-00000000000000000000000000000002",
+        "role": "calibration",
+        "row_count": 1000,
+        "starts_at": "2025-02-01T00:00:00Z",
+        "target": "trip_duration",
+        "unit": "seconds"
+      },
+      {
+        "ends_at": "2025-04-01T00:00:00Z",
+        "manifest_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "partition_id": "part-00000000000000000000000000000003",
+        "role": "witness",
+        "row_count": 1000,
+        "starts_at": "2025-03-01T00:00:00Z",
+        "target": "trip_duration",
+        "unit": "seconds"
+      },
+      {
+        "ends_at": "2025-05-01T00:00:00Z",
+        "manifest_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "partition_id": "part-00000000000000000000000000000004",
+        "role": "audit",
+        "row_count": 1000,
+        "starts_at": "2025-04-01T00:00:00Z",
+        "target": "trip_duration",
+        "unit": "seconds"
+      }
+    ],
+    "record_id": "dataset-manifest",
+    "record_type": "DatasetManifest",
+    "schema_version": "1.0.0",
+    "source": "synthetic-member3",
+    "synthetic": true,
+    "timestamp": "2026-12-01T20:00:00Z"
+  },
+  "diagnosis": {
+    "candidates": [
+      {
+        "confidence": 0.8,
+        "entity_id": "taxi-inference",
+        "entity_kind": "Deployment",
+        "explanation": "Synthetic fixture ranks the affected deployment.",
+        "namespace": "verimlops-research",
+        "rank": 1
+      }
+    ],
+    "context": {
+      "experiment_arm": "B3",
+      "incident_id": "inc-synthetic-001",
+      "scenario_id": "scenario-synthetic-001",
+      "workload_seed": 42
+    },
+    "evidence_ids": [
+      "ev-0123456789abcdef0123456789abcdef"
+    ],
+    "model_id": "deterministic-mock-v1",
+    "record_id": "diagnosis",
+    "record_type": "RankedDiagnosis",
+    "schema_version": "1.0.0",
+    "source": "synthetic-member4",
+    "synthetic": true,
+    "timestamp": "2026-12-01T20:00:00Z",
+    "track": "LIVE_REMEDIATION"
+  },
+  "duration_seconds": 120.0,
+  "executions": [
+    {
+      "action_id": "action-001",
+      "after_snapshot": {
+        "context": {
+          "experiment_arm": "B3",
+          "incident_id": "inc-synthetic-001",
+          "scenario_id": "scenario-synthetic-001",
+          "workload_seed": 42
+        },
+        "desired_replicas": 2,
+        "generation": 11,
+        "identity": {
+          "configuration_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "feature_schema_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "model_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+        },
+        "observed_generation": 11,
+        "ready_replicas": 2,
+        "record_id": "state-after",
+        "record_type": "StateSnapshot",
+        "resource": {
+          "kind": "Deployment",
+          "name": "taxi-inference",
+          "namespace": "verimlops-research"
+        },
+        "resource_version": "rv-11",
+        "schema_version": "1.0.0",
+        "source": "synthetic-member3",
+        "synthetic": true,
+        "timestamp": "2026-12-01T20:00:02Z"
+      },
+      "before_snapshot_id": "state-before",
+      "context": {
+        "experiment_arm": "B3",
+        "incident_id": "inc-synthetic-001",
+        "scenario_id": "scenario-synthetic-001",
+        "workload_seed": 42
+      },
+      "finished_at": "2026-12-01T20:00:02Z",
+      "idempotency_key": "idem-inc-001-attempt-1",
+      "mutation_state": "APPLIED",
+      "proposal_id": "proposal",
+      "reason_codes": [
+        "SYNTHETIC_APPLIED"
+      ],
+      "record_id": "execution",
+      "record_type": "ActionExecutionRecord",
+      "request_digest": "sha256:7dadc825a0478e212d578c7e8243bf797f99a3abcaaa942e504fa8a7abf5403d",
+      "schema_version": "1.0.0",
+      "source": "synthetic-executor",
+      "started_at": "2026-12-01T20:00:00Z",
+      "status": "APPLIED",
+      "synthetic": true,
+      "timestamp": "2026-12-01T20:00:02Z"
+    }
+  ],
+  "fault_injected_at": "2026-12-01T20:00:00Z",
+  "final_audit": {
+    "context": {
+      "experiment_arm": "B3",
+      "incident_id": "inc-synthetic-001",
+      "scenario_id": "scenario-synthetic-001",
+      "workload_seed": 42
+    },
+    "fault_manifest_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "mae_seconds": 11.0,
+    "partition_id": "part-00000000000000000000000000000004",
+    "reason_codes": [
+      "SYNTHETIC_AUDIT_PASS"
+    ],
+    "record_id": "final-audit",
+    "record_type": "FinalAudit",
+    "schema_version": "1.0.0",
+    "source": "independent-evaluator",
+    "status": "PASS",
+    "synthetic": true,
+    "timestamp": "2026-12-01T20:02:00Z"
+  },
+  "outcome": {
+    "configuration_restored": null,
+    "context": {
+      "experiment_arm": "B3",
+      "incident_id": "inc-synthetic-001",
+      "scenario_id": "scenario-synthetic-001",
+      "workload_seed": 42
+    },
+    "reason_codes": [
+      "SYNTHETIC_VERIFIED"
+    ],
+    "record_id": "outcome",
+    "record_type": "RecoveryOutcome",
+    "schema_version": "1.0.0",
+    "service_verified": true,
+    "source": "synthetic-controller",
+    "status": "VERIFIED_RECOVERY",
+    "synthetic": true,
+    "timestamp": "2026-12-01T20:01:02Z",
+    "verification": {
+      "context": {
+        "experiment_arm": "B3",
+        "incident_id": "inc-synthetic-001",
+        "scenario_id": "scenario-synthetic-001",
+        "workload_seed": 42
+      },
+      "gates": [
+        {
+          "gate": "FRESHNESS",
+          "reason_codes": [
+            "FRESHNESS_PASS"
+          ],
+          "status": "PASS"
+        },
+        {
+          "gate": "STATE",
+          "reason_codes": [
+            "STATE_PASS"
+          ],
+          "status": "PASS"
+        },
+        {
+          "gate": "WORKLOAD",
+          "reason_codes": [
+            "WORKLOAD_PASS"
+          ],
+          "status": "PASS"
+        },
+        {
+          "gate": "ERRORS",
+          "reason_codes": [
+            "ERRORS_PASS"
+          ],
+          "status": "PASS"
+        },
+        {
+          "gate": "LATENCY",
+          "reason_codes": [
+            "LATENCY_PASS"
+          ],
+          "status": "PASS"
+        },
+        {
+          "gate": "THROUGHPUT",
+          "reason_codes": [
+            "THROUGHPUT_PASS"
+          ],
+          "status": "PASS"
+        },
+        {
+          "gate": "QUALITY",
+          "reason_codes": [
+            "QUALITY_PASS"
+          ],
+          "status": "PASS"
+        }
+      ],
+      "measurements": {
+        "clean_witness_mae_seconds": 9.0,
+        "distinct_witness_examples": 1,
+        "error_rate": 0.0,
+        "observed_requests": 1,
+        "offered_requests": 1,
+        "p95_latency_ms": 100.0,
+        "successful_throughput_rps": 0.016666666666666666,
+        "witness_mae_seconds": 10.0
+      },
+      "policy_version": "verification-v1",
+      "reason_codes": [
+        "SYNTHETIC_ALL_GATES_PASS"
+      ],
+      "record_id": "verification",
+      "record_type": "VerificationDecision",
+      "schema_version": "1.0.0",
+      "source": "synthetic-verifier",
+      "stage": "SUSTAINED",
+      "status": "PASS",
+      "synthetic": true,
+      "timestamp": "2026-12-01T20:01:01Z",
+      "window_ids": [
+        "window-001"
+      ]
+    }
+  },
+  "policy_decisions": [
+    {
+      "action_id": "action-001",
+      "checkpoint_id": "state-before",
+      "context": {
+        "experiment_arm": "B3",
+        "incident_id": "inc-synthetic-001",
+        "scenario_id": "scenario-synthetic-001",
+        "workload_seed": 42
+      },
+      "expires_at": "2026-12-01T20:01:00Z",
+      "policy_version": "policy-v1",
+      "proposal_digest": "sha256:bd65e0ca5c04f5303885158e04ac8aed1f71eafd34a52d2c0663c71225d8e66b",
+      "reason_codes": [
+        "ALLOWLIST_MATCH"
+      ],
+      "record_id": "decision",
+      "record_type": "PolicyDecision",
+      "schema_version": "1.0.0",
+      "source": "synthetic-controller",
+      "status": "APPROVED",
+      "synthetic": true,
+      "timestamp": "2026-12-01T20:00:00Z"
+    }
+  ],
+  "proposals": [
+    {
+      "action": {
+        "action_type": "ROUTE_TO_APPROVED_MODEL_REVISION",
+        "desired_identity": {
+          "configuration_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "feature_schema_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "model_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+        },
+        "expected_identity": {
+          "configuration_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "feature_schema_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "model_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "target": {
+          "kind": "Deployment",
+          "name": "taxi-inference",
+          "namespace": "verimlops-research"
+        }
+      },
+      "action_id": "action-001",
+      "attempt": 1,
+      "context": {
+        "experiment_arm": "B3",
+        "incident_id": "inc-synthetic-001",
+        "scenario_id": "scenario-synthetic-001",
+        "workload_seed": 42
+      },
+      "evidence_ids": [
+        "ev-0123456789abcdef0123456789abcdef"
+      ],
+      "idempotency_key": "idem-inc-001-attempt-1",
+      "proposer_id": "deterministic-mock-v1",
+      "rationale": "Route to a preapproved synthetic model identity.",
+      "record_id": "proposal",
+      "record_type": "ActionProposal",
+      "schema_version": "1.0.0",
+      "source": "synthetic-member4",
+      "synthetic": true,
+      "timestamp": "2026-12-01T20:00:00Z"
+    }
+  ],
+  "record_id": "episode",
+  "record_type": "EpisodeResult",
+  "scenario": {
+    "arm": "B3",
+    "configuration_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "context": {
+      "experiment_arm": "B3",
+      "incident_id": "inc-synthetic-001",
+      "scenario_id": "scenario-synthetic-001",
+      "workload_seed": 42
+    },
+    "dataset_manifest_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "deadline_seconds": 600,
+    "fault_family": "WRONG_MODEL",
+    "model_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "record_id": "scenario-record",
+    "record_type": "ExperimentScenario",
+    "resource": {
+      "kind": "Deployment",
+      "name": "taxi-inference",
+      "namespace": "verimlops-research"
+    },
+    "schema_version": "1.0.0",
+    "severity": "LOW",
+    "source": "synthetic-experimenter",
+    "synthetic": true,
+    "timestamp": "2026-12-01T20:00:00Z"
+  },
+  "schema_version": "1.0.0",
+  "source": "independent-evaluator",
+  "synthetic": true,
+  "timestamp": "2026-12-01T20:02:00Z",
+  "verifications": [
+    {
+      "context": {
+        "experiment_arm": "B3",
+        "incident_id": "inc-synthetic-001",
+        "scenario_id": "scenario-synthetic-001",
+        "workload_seed": 42
+      },
+      "gates": [
+        {
+          "gate": "FRESHNESS",
+          "reason_codes": [
+            "FRESHNESS_PASS"
+          ],
+          "status": "PASS"
+        },
+        {
+          "gate": "STATE",
+          "reason_codes": [
+            "STATE_PASS"
+          ],
+          "status": "PASS"
+        },
+        {
+          "gate": "WORKLOAD",
+          "reason_codes": [
+            "WORKLOAD_PASS"
+          ],
+          "status": "PASS"
+        },
+        {
+          "gate": "ERRORS",
+          "reason_codes": [
+            "ERRORS_PASS"
+          ],
+          "status": "PASS"
+        },
+        {
+          "gate": "LATENCY",
+          "reason_codes": [
+            "LATENCY_PASS"
+          ],
+          "status": "PASS"
+        },
+        {
+          "gate": "THROUGHPUT",
+          "reason_codes": [
+            "THROUGHPUT_PASS"
+          ],
+          "status": "PASS"
+        },
+        {
+          "gate": "QUALITY",
+          "reason_codes": [
+            "QUALITY_PASS"
+          ],
+          "status": "PASS"
+        }
+      ],
+      "measurements": {
+        "clean_witness_mae_seconds": 9.0,
+        "distinct_witness_examples": 1,
+        "error_rate": 0.0,
+        "observed_requests": 1,
+        "offered_requests": 1,
+        "p95_latency_ms": 100.0,
+        "successful_throughput_rps": 0.016666666666666666,
+        "witness_mae_seconds": 10.0
+      },
+      "policy_version": "verification-v1",
+      "reason_codes": [
+        "SYNTHETIC_ALL_GATES_PASS"
+      ],
+      "record_id": "verification",
+      "record_type": "VerificationDecision",
+      "schema_version": "1.0.0",
+      "source": "synthetic-verifier",
+      "stage": "SUSTAINED",
+      "status": "PASS",
+      "synthetic": true,
+      "timestamp": "2026-12-01T20:01:01Z",
+      "window_ids": [
+        "window-001"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+flowchart TD
+    D[Historical RCA exports\nMember 2] --> P[Bounded diagnosis/proposal\nMember 4]
+    T[Taxi ML testbed + telemetry\nMember 3] --> P
+    P --> C[Independent policy controller\nMember 1]
+    C --> J[(Durable action journal)]
+    C --> X[Namespace-restricted executor\nMember 3]
+    X --> T
+    T --> V[Independent verifier\nhealth + state + ML quality]
+    V -->|PASS| O[Verified recovery]
+    V -->|FAIL / INCONCLUSIVE| R[Checkpoint-bound compensation]
+    R --> C
+    O --> E[Independent episode evaluator]
+    R --> E
+

@@ -1,0 +1,356 @@
+{
+  "$defs": {
+    "EpisodeContext": {
+      "additionalProperties": false,
+      "properties": {
+        "experiment_arm": {
+          "enum": [
+            "B0",
+            "B1",
+            "B2",
+            "B3",
+            "B4",
+            "A1",
+            "A2",
+            "A3",
+            "TRACK_A"
+          ],
+          "title": "Experiment Arm",
+          "type": "string"
+        },
+        "incident_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "scenario_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "workload_seed": {
+          "minimum": 0,
+          "title": "Workload Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "incident_id",
+        "scenario_id",
+        "experiment_arm",
+        "workload_seed"
+      ],
+      "title": "EpisodeContext",
+      "type": "object"
+    },
+    "EvidenceReference": {
+      "additionalProperties": false,
+      "properties": {
+        "content_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Digest",
+          "type": "string"
+        },
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "evidence_id": {
+          "pattern": "^ev-[0-9a-f]{32}$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "LOGS",
+            "METRICS",
+            "TRACES",
+            "STATE"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "EvidenceReference",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "visibility": {
+          "const": "diagnostic",
+          "title": "Visibility",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "evidence_id",
+        "kind",
+        "visibility",
+        "content_digest",
+        "observed_at"
+      ],
+      "title": "EvidenceReference",
+      "type": "object"
+    },
+    "ResourceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "Deployment",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+          "title": "Name",
+          "type": "string"
+        },
+        "namespace": {
+          "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+          "title": "Namespace",
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "kind",
+        "name"
+      ],
+      "title": "ResourceRef",
+      "type": "object"
+    },
+    "StateIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "configuration_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Configuration Digest",
+          "type": "string"
+        },
+        "feature_schema_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Feature Schema Digest",
+          "type": "string"
+        },
+        "image_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Image Digest",
+          "type": "string"
+        },
+        "model_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Model Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "image_digest",
+        "model_digest",
+        "feature_schema_digest",
+        "configuration_digest"
+      ],
+      "title": "StateIdentity",
+      "type": "object"
+    },
+    "StateSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/EpisodeContext"
+        },
+        "desired_replicas": {
+          "minimum": 0,
+          "title": "Desired Replicas",
+          "type": "integer"
+        },
+        "generation": {
+          "exclusiveMinimum": 0,
+          "title": "Generation",
+          "type": "integer"
+        },
+        "identity": {
+          "$ref": "#/$defs/StateIdentity"
+        },
+        "observed_generation": {
+          "minimum": 0,
+          "title": "Observed Generation",
+          "type": "integer"
+        },
+        "ready_replicas": {
+          "minimum": 0,
+          "title": "Ready Replicas",
+          "type": "integer"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "StateSnapshot",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "resource": {
+          "$ref": "#/$defs/ResourceRef"
+        },
+        "resource_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Resource Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "context",
+        "timestamp",
+        "source",
+        "synthetic",
+        "record_type",
+        "resource",
+        "identity",
+        "resource_version",
+        "generation",
+        "observed_generation",
+        "desired_replicas",
+        "ready_replicas"
+      ],
+      "title": "StateSnapshot",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "context": {
+      "$ref": "#/$defs/EpisodeContext"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceReference"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "observed_state": {
+      "$ref": "#/$defs/StateSnapshot"
+    },
+    "record_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Record Id",
+      "type": "string"
+    },
+    "record_type": {
+      "const": "IncidentBundle",
+      "title": "Record Type",
+      "type": "string"
+    },
+    "resource": {
+      "$ref": "#/$defs/ResourceRef"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Source",
+      "type": "string"
+    },
+    "symptoms": {
+      "items": {
+        "enum": [
+          "HIGH_ERROR_RATE",
+          "HIGH_LATENCY",
+          "PREDICTION_ANOMALY",
+          "DEPENDENCY_ERROR"
+        ],
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Symptoms",
+      "type": "array"
+    },
+    "synthetic": {
+      "title": "Synthetic",
+      "type": "boolean"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "record_id",
+    "context",
+    "timestamp",
+    "source",
+    "synthetic",
+    "record_type",
+    "resource",
+    "observed_state",
+    "symptoms",
+    "evidence"
+  ],
+  "title": "IncidentBundle",
+  "type": "object"
+}

@@ -1,0 +1,46 @@
+{
+    "model": "lightgbm",
+    "created_at": "2026-12-03T04:12:58.351093+00:00",
+    "training_rows": 31255400,
+    "training_feature_groups": 283449,
+    "training_strategy": "weighted_feature_group_means",
+    "sampling_applied": false,
+    "features": [
+        "pickup_hour",
+        "pickup_day_of_week",
+        "pickup_month",
+        "pickup_location_id",
+        "is_weekend"
+    ],
+    "target": "trip_duration_seconds",
+    "parameters": {
+        "objective": "regression",
+        "metric": "rmse",
+        "learning_rate": 0.1,
+        "num_leaves": 31,
+        "max_bin": 127,
+        "num_threads": 2,
+        "seed": 42,
+        "deterministic": true,
+        "force_col_wise": true,
+        "verbosity": -1,
+        "num_boost_round": 100
+    },
+    "metrics": {
+        "evaluation_rows": 4193840,
+        "mae_seconds": 538.1926968097675,
+        "rmse_seconds": 1633.7265554051348,
+        "approximate_p95_absolute_error_seconds": 1478.8563353275877
+    },
+    "preparation_runtime_seconds": 1.059062417000007,
+    "training_and_save_runtime_seconds": 1.212858654999991,
+    "training_partition_sha256": "cef1594244e2ebcf141f2895b8013566941025f1a05750f81801008f18ad04a6",
+    "calibration_partition_sha256": "287912035ee0accacc2e43a44edb0d7bf79ea6e6785443e819fa2fdb0eb6fd3d",
+    "feature_schema_sha256": "85174b5167f1832a420f1e304ff4370b07754c54f2802cb17e32cdf25001931a",
+    "model_artifact": {
+        "filename": "lightgbm.txt",
+        "size_bytes": 317730,
+        "sha256": "459a5adba2715fc5bc965aa782e4d0b38809266edbbe9f64a8f190897a240225"
+    },
+    "mlflow_run_id": "35fbedbd44a340a9b5dcf3b6c6bcb63e"
+}

@@ -1,0 +1,354 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: verimlops-research
+data:
+  prometheus.yml: "global:\n  scrape_interval: 15s\n\nscrape_configs:\n  - job_name:\
+    \ prometheus\n    static_configs:\n      - targets: [\"localhost:9090\"]\n\n \
+    \ - job_name: taxi-services\n    static_configs:\n      - targets:\n         \
+    \ - taxi-api:8000\n          - taxi-features:8000\n          - taxi-inference:8000\n\
+    \n  - job_name: otel-collector\n    static_configs:\n      - targets: [\"otel-collector:8889\"\
+    ]\n"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: verimlops-research
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prometheus
+  template:
+    metadata:
+      labels:
+        app: prometheus
+    spec:
+      containers:
+      - name: prometheus
+        image: prom/prometheus:v3.5.0
+        args:
+        - --config.file=/etc/prometheus/prometheus.yml
+        - --storage.tsdb.path=/prometheus
+        - --storage.tsdb.retention.time=24h
+        - --storage.tsdb.retention.size=500MB
+        ports:
+        - containerPort: 9090
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 384Mi
+        volumeMounts:
+        - name: config
+          mountPath: /etc/prometheus
+        - name: data
+          mountPath: /prometheus
+      volumes:
+      - name: config
+        configMap:
+          name: prometheus-config
+      - name: data
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: verimlops-research
+spec:
+  selector:
+    app: prometheus
+  ports:
+  - port: 9090
+    targetPort: 9090
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: verimlops-research
+data:
+  datasources.yaml: "apiVersion: 1\ndatasources:\n- name: Prometheus\n  type: prometheus\n\
+    \  access: proxy\n  url: http://prometheus:9090\n  isDefault: true\n  editable:\
+    \ false\n  uid: verimlops-prometheus\n"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: verimlops-research
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      containers:
+      - name: grafana
+        image: grafana/grafana:12.1.0
+        ports:
+        - containerPort: 3000
+        env:
+        - name: GF_SECURITY_ADMIN_USER
+          value: admin
+        - name: GF_SECURITY_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: grafana-credentials
+              key: password
+        - name: GF_USERS_ALLOW_SIGN_UP
+          value: 'false'
+        - name: GF_ANALYTICS_REPORTING_ENABLED
+          value: 'false'
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 384Mi
+        volumeMounts:
+        - name: datasources
+          mountPath: /etc/grafana/provisioning/datasources
+        - name: dashboard-config
+          mountPath: /etc/grafana/provisioning/dashboards/providers.yaml
+          subPath: providers.yaml
+          readOnly: true
+        - name: dashboard-config
+          mountPath: /var/lib/grafana/dashboards
+          readOnly: true
+      volumes:
+      - name: datasources
+        configMap:
+          name: grafana-datasources
+      - name: dashboard-config
+        configMap:
+          name: grafana-dashboard-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: verimlops-research
+spec:
+  selector:
+    app: grafana
+  ports:
+  - port: 3000
+    targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jaeger
+  namespace: verimlops-research
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jaeger
+  template:
+    metadata:
+      labels:
+        app: jaeger
+    spec:
+      containers:
+      - name: jaeger
+        image: jaegertracing/all-in-one:1.76.0
+        env:
+        - name: COLLECTOR_OTLP_ENABLED
+          value: 'true'
+        - name: MEMORY_MAX_TRACES
+          value: '5000'
+        ports:
+        - containerPort: 16686
+        - containerPort: 4317
+        - containerPort: 4318
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jaeger
+  namespace: verimlops-research
+spec:
+  selector:
+    app: jaeger
+  ports:
+  - name: ui
+    port: 16686
+    targetPort: 16686
+  - name: otlp-grpc
+    port: 4317
+    targetPort: 4317
+  - name: otlp-http
+    port: 4318
+    targetPort: 4318
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: otel-config
+  namespace: verimlops-research
+data:
+  config.yaml: "receivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint:\
+    \ 0.0.0.0:4317\n      http:\n        endpoint: 0.0.0.0:4318\n\nprocessors:\n \
+    \ memory_limiter:\n    check_interval: 1s\n    limit_mib: 160\n    spike_limit_mib:\
+    \ 32\n  batch:\n    timeout: 5s\n\nexporters:\n  otlp/jaeger:\n    endpoint: jaeger:4317\n\
+    \    tls:\n      insecure: true\n  prometheus:\n    endpoint: 0.0.0.0:8889\n\n\
+    service:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors:\
+    \ [memory_limiter, batch]\n      exporters: [otlp/jaeger]\n    metrics:\n    \
+    \  receivers: [otlp]\n      processors: [memory_limiter, batch]\n      exporters:\
+    \ [prometheus]\n"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: otel-collector
+  namespace: verimlops-research
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: otel-collector
+  template:
+    metadata:
+      labels:
+        app: otel-collector
+    spec:
+      containers:
+      - name: otel-collector
+        image: otel/opentelemetry-collector-contrib:0.131.0
+        args:
+        - --config=/etc/otel/config.yaml
+        ports:
+        - containerPort: 4317
+        - containerPort: 4318
+        - containerPort: 8889
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        volumeMounts:
+        - name: config
+          mountPath: /etc/otel
+      volumes:
+      - name: config
+        configMap:
+          name: otel-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: otel-collector
+  namespace: verimlops-research
+spec:
+  selector:
+    app: otel-collector
+  ports:
+  - name: grpc
+    port: 4317
+    targetPort: 4317
+  - name: http
+    port: 4318
+    targetPort: 4318
+  - name: metrics
+    port: 8889
+    targetPort: 8889
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-config
+  namespace: verimlops-research
+data:
+  providers.yaml: "apiVersion: 1\nproviders:\n- name: VeriMLOps\n  orgId: 1\n  folder:\
+    \ VeriMLOps\n  type: file\n  disableDeletion: true\n  editable: false\n  updateIntervalSeconds:\
+    \ 30\n  options:\n    path: /var/lib/grafana/dashboards\n"
+  verimlops-overview.json: "{\n  \"uid\": \"verimlops-overview\",\n  \"title\": \"\
+    VeriMLOps - Service Monitoring\",\n  \"schemaVersion\": 39,\n  \"version\": 1,\n\
+    \  \"editable\": false,\n  \"refresh\": \"15s\",\n  \"tags\": [\n    \"verimlops\"\
+    ,\n    \"mlops\",\n    \"research\"\n  ],\n  \"time\": {\n    \"from\": \"now-1h\"\
+    ,\n    \"to\": \"now\"\n  },\n  \"panels\": [\n    {\n      \"id\": 1,\n     \
+    \ \"title\": \"Request Throughput\",\n      \"type\": \"timeseries\",\n      \"\
+    datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"verimlops-prometheus\"\
+    \n      },\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 0,\n     \
+    \   \"w\": 12,\n        \"h\": 8\n      },\n      \"targets\": [\n        {\n\
+    \          \"refId\": \"A\",\n          \"expr\": \"sum by (instance) (rate(http_requests_total{job=\\\
+    \"taxi-services\\\"}[1m]))\",\n          \"legendFormat\": \"{{instance}}\",\n\
+    \          \"datasource\": {\n            \"type\": \"prometheus\",\n        \
+    \    \"uid\": \"verimlops-prometheus\"\n          }\n        }\n      ],\n   \
+    \   \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"reqps\"\
+    \n        },\n        \"overrides\": []\n      }\n    },\n    {\n      \"id\"\
+    : 2,\n      \"title\": \"HTTP 5xx Error Rate\",\n      \"type\": \"timeseries\"\
+    ,\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\"\
+    : \"verimlops-prometheus\"\n      },\n      \"gridPos\": {\n        \"x\": 12,\n\
+    \        \"y\": 0,\n        \"w\": 12,\n        \"h\": 8\n      },\n      \"targets\"\
+    : [\n        {\n          \"refId\": \"A\",\n          \"expr\": \"100 * (sum\
+    \ by (instance) (rate(http_requests_total{job=\\\"taxi-services\\\",status=~\\\
+    \"5..\\\"}[1m])) or 0 * sum by (instance) (rate(http_requests_total{job=\\\"taxi-services\\\
+    \"}[1m]))) / sum by (instance) (rate(http_requests_total{job=\\\"taxi-services\\\
+    \"}[1m]))\",\n          \"legendFormat\": \"{{instance}}\",\n          \"datasource\"\
+    : {\n            \"type\": \"prometheus\",\n            \"uid\": \"verimlops-prometheus\"\
+    \n          }\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\"\
+    : {\n          \"unit\": \"percent\"\n        },\n        \"overrides\": []\n\
+    \      }\n    },\n    {\n      \"id\": 3,\n      \"title\": \"P95 Request Latency\"\
+    ,\n      \"type\": \"timeseries\",\n      \"datasource\": {\n        \"type\"\
+    : \"prometheus\",\n        \"uid\": \"verimlops-prometheus\"\n      },\n     \
+    \ \"gridPos\": {\n        \"x\": 0,\n        \"y\": 8,\n        \"w\": 12,\n \
+    \       \"h\": 8\n      },\n      \"targets\": [\n        {\n          \"refId\"\
+    : \"A\",\n          \"expr\": \"1000 * histogram_quantile(0.95, sum by (instance,\
+    \ le) (rate(http_request_duration_highr_seconds_bucket{job=\\\"taxi-services\\\
+    \"}[1m])))\",\n          \"legendFormat\": \"{{instance}}\",\n          \"datasource\"\
+    : {\n            \"type\": \"prometheus\",\n            \"uid\": \"verimlops-prometheus\"\
+    \n          }\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\"\
+    : {\n          \"unit\": \"ms\"\n        },\n        \"overrides\": []\n     \
+    \ }\n    },\n    {\n      \"id\": 4,\n      \"title\": \"Service Scrape Availability\"\
+    ,\n      \"type\": \"timeseries\",\n      \"datasource\": {\n        \"type\"\
+    : \"prometheus\",\n        \"uid\": \"verimlops-prometheus\"\n      },\n     \
+    \ \"gridPos\": {\n        \"x\": 12,\n        \"y\": 8,\n        \"w\": 12,\n\
+    \        \"h\": 8\n      },\n      \"targets\": [\n        {\n          \"refId\"\
+    : \"A\",\n          \"expr\": \"up{job=\\\"taxi-services\\\"}\",\n          \"\
+    legendFormat\": \"{{instance}}\",\n          \"datasource\": {\n            \"\
+    type\": \"prometheus\",\n            \"uid\": \"verimlops-prometheus\"\n     \
+    \     }\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\":\
+    \ {\n          \"unit\": \"short\"\n        },\n        \"overrides\": []\n  \
+    \    }\n    },\n    {\n      \"id\": 5,\n      \"title\": \"Process CPU Usage\"\
+    ,\n      \"type\": \"timeseries\",\n      \"datasource\": {\n        \"type\"\
+    : \"prometheus\",\n        \"uid\": \"verimlops-prometheus\"\n      },\n     \
+    \ \"gridPos\": {\n        \"x\": 0,\n        \"y\": 16,\n        \"w\": 12,\n\
+    \        \"h\": 8\n      },\n      \"targets\": [\n        {\n          \"refId\"\
+    : \"A\",\n          \"expr\": \"100 * rate(process_cpu_seconds_total{job=\\\"\
+    taxi-services\\\"}[1m])\",\n          \"legendFormat\": \"{{instance}}\",\n  \
+    \        \"datasource\": {\n            \"type\": \"prometheus\",\n          \
+    \  \"uid\": \"verimlops-prometheus\"\n          }\n        }\n      ],\n     \
+    \ \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"percent\"\
+    \n        },\n        \"overrides\": []\n      }\n    },\n    {\n      \"id\"\
+    : 6,\n      \"title\": \"Process Resident Memory\",\n      \"type\": \"timeseries\"\
+    ,\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\"\
+    : \"verimlops-prometheus\"\n      },\n      \"gridPos\": {\n        \"x\": 12,\n\
+    \        \"y\": 16,\n        \"w\": 12,\n        \"h\": 8\n      },\n      \"\
+    targets\": [\n        {\n          \"refId\": \"A\",\n          \"expr\": \"process_resident_memory_bytes{job=\\\
+    \"taxi-services\\\"}\",\n          \"legendFormat\": \"{{instance}}\",\n     \
+    \     \"datasource\": {\n            \"type\": \"prometheus\",\n            \"\
+    uid\": \"verimlops-prometheus\"\n          }\n        }\n      ],\n      \"fieldConfig\"\
+    : {\n        \"defaults\": {\n          \"unit\": \"bytes\"\n        },\n    \
+    \    \"overrides\": []\n      }\n    }\n  ]\n}"

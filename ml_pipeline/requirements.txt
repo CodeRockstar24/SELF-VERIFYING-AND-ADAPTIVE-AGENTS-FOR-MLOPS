@@ -1,0 +1,7 @@
+duckdb
+pyarrow
+pandas
+scikit-learn
+lightgbm
+xgboost
+mlflow

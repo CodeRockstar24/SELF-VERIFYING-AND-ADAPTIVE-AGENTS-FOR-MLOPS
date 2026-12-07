@@ -1,0 +1,84 @@
+{
+  "context": {
+    "experiment_arm": "B3",
+    "incident_id": "inc-synthetic-001",
+    "scenario_id": "scenario-synthetic-001",
+    "workload_seed": 42
+  },
+  "gates": [
+    {
+      "gate": "FRESHNESS",
+      "reason_codes": [
+        "FRESHNESS_PASS"
+      ],
+      "status": "PASS"
+    },
+    {
+      "gate": "STATE",
+      "reason_codes": [
+        "STATE_PASS"
+      ],
+      "status": "PASS"
+    },
+    {
+      "gate": "WORKLOAD",
+      "reason_codes": [
+        "WORKLOAD_PASS"
+      ],
+      "status": "PASS"
+    },
+    {
+      "gate": "ERRORS",
+      "reason_codes": [
+        "ERRORS_PASS"
+      ],
+      "status": "PASS"
+    },
+    {
+      "gate": "LATENCY",
+      "reason_codes": [
+        "LATENCY_PASS"
+      ],
+      "status": "PASS"
+    },
+    {
+      "gate": "THROUGHPUT",
+      "reason_codes": [
+        "THROUGHPUT_PASS"
+      ],
+      "status": "PASS"
+    },
+    {
+      "gate": "QUALITY",
+      "reason_codes": [
+        "QUALITY_PASS"
+      ],
+      "status": "PASS"
+    }
+  ],
+  "measurements": {
+    "clean_witness_mae_seconds": 9.0,
+    "distinct_witness_examples": 1,
+    "error_rate": 0.0,
+    "observed_requests": 1,
+    "offered_requests": 1,
+    "p95_latency_ms": 100.0,
+    "successful_throughput_rps": 0.016666666666666666,
+    "witness_mae_seconds": 10.0
+  },
+  "policy_version": "verification-v1",
+  "reason_codes": [
+    "SYNTHETIC_ALL_GATES_PASS"
+  ],
+  "record_id": "verification",
+  "record_type": "VerificationDecision",
+  "schema_version": "1.0.0",
+  "source": "synthetic-verifier",
+  "stage": "SUSTAINED",
+  "status": "PASS",
+  "synthetic": true,
+  "timestamp": "2026-12-01T20:01:01Z",
+  "window_ids": [
+    "window-001"
+  ]
+}

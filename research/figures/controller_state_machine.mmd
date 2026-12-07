@@ -1,0 +1,19 @@
+stateDiagram-v2
+    [*] --> Proposed
+    Proposed --> Rejected: policy reject
+    Proposed --> Authorized: policy approve
+    Authorized --> Conflict: preflight conflict
+    Authorized --> Applied: journal intent + execute
+    Applied --> VerifiedRecovery: sustained PASS
+    Applied --> Compensating: FAIL or INCONCLUSIVE
+    Compensating --> Unresolved: execution/reconciliation failure
+    Compensating --> VerifyingFallback: known-good identity restored
+    VerifyingFallback --> VerifiedFallback: sustained PASS
+    VerifyingFallback --> RestoredConfiguration: service not verified
+    Rejected --> [*]
+    Conflict --> [*]
+    VerifiedRecovery --> [*]
+    VerifiedFallback --> [*]
+    RestoredConfiguration --> [*]
+    Unresolved --> [*]
+

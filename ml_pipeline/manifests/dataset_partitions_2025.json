@@ -1,0 +1,97 @@
+{
+    "dataset": "NYC Yellow Taxi Trip Records",
+    "year": 2025,
+    "created_at": "2026-12-03T04:05:31.566656+00:00",
+    "source_sha256": "e9ff1233bfd864cd75488a1e64f70aeed4c7211ee8fcf7ecbe30550e91ad728a",
+    "feature_columns": [
+        "pickup_hour",
+        "pickup_day_of_week",
+        "pickup_month",
+        "pickup_location_id",
+        "is_weekend"
+    ],
+    "feature_schema": {
+        "features": [
+            {
+                "name": "pickup_hour",
+                "type": "uint8"
+            },
+            {
+                "name": "pickup_day_of_week",
+                "type": "uint8"
+            },
+            {
+                "name": "pickup_month",
+                "type": "uint8"
+            },
+            {
+                "name": "pickup_location_id",
+                "type": "int32"
+            },
+            {
+                "name": "is_weekend",
+                "type": "uint8"
+            }
+        ],
+        "target": {
+            "name": "trip_duration_seconds",
+            "type": "float64",
+            "unit": "seconds"
+        },
+        "weekday_convention": "ISO Monday=1 Sunday=7",
+        "timestamp_convention": "Source local wall-clock time"
+    },
+    "feature_schema_sha256": "85174b5167f1832a420f1e304ff4370b07754c54f2802cb17e32cdf25001931a",
+    "target_column": "trip_duration_seconds",
+    "target_unit": "seconds",
+    "partition_strategy": "chronological",
+    "sampling_applied": false,
+    "total_cleaned_rows": 48176268,
+    "total_partitioned_rows": 48176268,
+    "partitions": [
+        {
+            "role": "training",
+            "filename": "training.parquet",
+            "relative_path": "data/processed/partitions/training.parquet",
+            "start_date_inclusive": "2025-01-01",
+            "end_date_exclusive": "2025-09-01",
+            "row_count": 31255400,
+            "size_bytes": 187948967,
+            "sha256": "cef1594244e2ebcf141f2895b8013566941025f1a05750f81801008f18ad04a6",
+            "invalid_feature_rows": 0
+        },
+        {
+            "role": "calibration",
+            "filename": "calibration.parquet",
+            "relative_path": "data/processed/partitions/calibration.parquet",
+            "start_date_inclusive": "2025-09-01",
+            "end_date_exclusive": "2025-10-01",
+            "row_count": 4193840,
+            "size_bytes": 25322590,
+            "sha256": "287912035ee0accacc2e43a44edb0d7bf79ea6e6785443e819fa2fdb0eb6fd3d",
+            "invalid_feature_rows": 0
+        },
+        {
+            "role": "witness",
+            "filename": "witness.parquet",
+            "relative_path": "data/processed/partitions/witness.parquet",
+            "start_date_inclusive": "2025-10-01",
+            "end_date_exclusive": "2025-12-01",
+            "row_count": 8480052,
+            "size_bytes": 51123323,
+            "sha256": "3ab3d0fb1e7c3e3f4990cecd93bb3ddecbe105fadca4313bb4725fff9e6ac518",
+            "invalid_feature_rows": 0
+        },
+        {
+            "role": "audit",
+            "filename": "audit.parquet",
+            "relative_path": "data/restricted_audit/audit.parquet",
+            "start_date_inclusive": "2025-12-01",
+            "end_date_exclusive": "2026-01-01",
+            "row_count": 4246976,
+            "size_bytes": 25766723,
+            "sha256": "241d5b45d2b0fece02d419dc5c6a52dc7c132129e5c90d7ac877cd6739899e4c",
+            "invalid_feature_rows": 0
+        }
+    ]
+}

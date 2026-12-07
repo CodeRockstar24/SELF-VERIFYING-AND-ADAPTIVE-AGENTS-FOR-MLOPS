@@ -1,0 +1,23 @@
+{
+  "action_id": "action-001",
+  "checkpoint_id": "state-before",
+  "context": {
+    "experiment_arm": "B3",
+    "incident_id": "inc-synthetic-001",
+    "scenario_id": "scenario-synthetic-001",
+    "workload_seed": 42
+  },
+  "expires_at": "2026-12-01T20:01:00Z",
+  "policy_version": "policy-v1",
+  "proposal_digest": "sha256:bd65e0ca5c04f5303885158e04ac8aed1f71eafd34a52d2c0663c71225d8e66b",
+  "reason_codes": [
+    "ALLOWLIST_MATCH"
+  ],
+  "record_id": "decision",
+  "record_type": "PolicyDecision",
+  "schema_version": "1.0.0",
+  "source": "synthetic-controller",
+  "status": "APPROVED",
+  "synthetic": true,
+  "timestamp": "2026-12-01T20:00:00Z"
+}

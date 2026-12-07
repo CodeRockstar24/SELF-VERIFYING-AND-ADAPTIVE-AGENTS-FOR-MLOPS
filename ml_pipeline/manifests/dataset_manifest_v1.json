@@ -1,0 +1,57 @@
+{
+    "schema_version": "1.0.0",
+    "record_id": "dataset-fea1fb62d30da0833fe01175440243bd",
+    "context": {
+        "incident_id": "setup-validation",
+        "scenario_id": "dataset-validation",
+        "experiment_arm": "TRACK_A",
+        "workload_seed": 101
+    },
+    "timestamp": "2026-12-03T04:24:13.725178Z",
+    "source": "member3-ml-pipeline",
+    "synthetic": false,
+    "record_type": "DatasetManifest",
+    "dataset_digest": "sha256:c21a37f8ac9d190e2d63002a273aaed67f344293b99bd367cf2a2ae52e5b951a",
+    "partitions": [
+        {
+            "partition_id": "part-95a7a14959e4d20e7073a857d3cc55f0",
+            "role": "training",
+            "manifest_digest": "sha256:95a7a14959e4d20e7073a857d3cc55f04d1895c0daf035063d7e4485ea04c7ef",
+            "starts_at": "2025-01-01T05:00:00Z",
+            "ends_at": "2025-09-01T04:00:00Z",
+            "row_count": 31255400,
+            "target": "trip_duration",
+            "unit": "seconds"
+        },
+        {
+            "partition_id": "part-7a1281741fc6c89a724d5a7eb7967613",
+            "role": "calibration",
+            "manifest_digest": "sha256:7a1281741fc6c89a724d5a7eb796761317a9d0864777a4954b80a9609294425d",
+            "starts_at": "2025-09-01T04:00:00Z",
+            "ends_at": "2025-10-01T04:00:00Z",
+            "row_count": 4193840,
+            "target": "trip_duration",
+            "unit": "seconds"
+        },
+        {
+            "partition_id": "part-24031ee54ecb2aa9e95597520aa0dc92",
+            "role": "witness",
+            "manifest_digest": "sha256:24031ee54ecb2aa9e95597520aa0dc924bbea7f8be03f0228c21942c2a15ef5b",
+            "starts_at": "2025-10-01T04:00:00Z",
+            "ends_at": "2025-12-01T05:00:00Z",
+            "row_count": 8480052,
+            "target": "trip_duration",
+            "unit": "seconds"
+        },
+        {
+            "partition_id": "part-94f30b4b7f711bed5a79994df015a6a1",
+            "role": "audit",
+            "manifest_digest": "sha256:94f30b4b7f711bed5a79994df015a6a1135c2a91755a0eebd289e08657e63b5d",
+            "starts_at": "2025-12-01T05:00:00Z",
+            "ends_at": "2026-01-01T05:00:00Z",
+            "row_count": 4246976,
+            "target": "trip_duration",
+            "unit": "seconds"
+        }
+    ]
+}

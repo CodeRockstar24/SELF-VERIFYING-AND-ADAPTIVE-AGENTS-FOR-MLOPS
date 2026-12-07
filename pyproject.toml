@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verimlops-member1"
+version = "0.1.0.dev0"
+description = "Independent verification and recovery control for VeriMLOps research"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "pydantic>=2.10,<3",
+    "httpx>=0.28,<1",
+    "PyYAML>=6,<7",
+    "numpy>=2.3,<3",
+    "scipy>=1.16,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "setuptools>=80",
+    "pytest>=8,<10",
+    "pytest-cov>=6,<8",
+    "ruff>=0.14,<1",
+    "mypy>=1.18,<2",
+    "types-PyYAML>=6,<7",
+    "scipy-stubs>=1.16,<2",
+]
+research = [
+    "matplotlib>=3.10,<4",
+    "pypdf>=6,<8",
+]
+member4 = [
+    "openai==3.65.0",
+    "anthropic==2.17.0",
+    "google-genai==3.7.0",
+    "python-dotenv>=1,<2",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+verimlops = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config --basetemp=artifacts/pytest-temp"
+markers = [
+    "integration: cross-component tests; local unless also marked live",
+    "live: explicitly configured tests against the isolated team testbed",
+]
+
+[tool.coverage.run]
+source = ["verimlops"]
+branch = true
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["src"]
+extend-exclude = [".venv.broken-*", "artifacts", ".cache"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["src", "scripts"]
