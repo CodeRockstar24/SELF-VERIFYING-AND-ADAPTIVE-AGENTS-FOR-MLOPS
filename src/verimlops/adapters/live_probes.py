@@ -387,6 +387,11 @@ class LiveProbeSource:
         config = self.config.serving_window
         sustained = self.config.sustained_recovery
 
+        window_requests = max(
+            config.minimum_offered_requests,
+            math.ceil(5.0 * config.duration_seconds),
+        )
+
         reports = []
 
         for index in range(
