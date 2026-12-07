@@ -13,3 +13,5 @@ models. `validate_contracts.py` detects stale exports and validates every exampl
 `run_contract_demo.py` exercises a local dry-run handoff without live infrastructure.
 `run_fixture_episode.py` writes a validated synthetic JSONL episode, and
 `evaluate_episodes.py` replays validated episode files and prints exact metrics.
+`run_member4_demo.py` runs four explicitly recorded provider responses through the
+strict multi-LLM aggregation and proposal boundary without making paid API calls.

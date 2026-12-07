@@ -4,6 +4,7 @@
 - `setup_decisions.md`: current local scope and storage decisions.
 - `step2_contracts.md`: implemented contract layer and executed validation.
 - `step3_5_completion.md`: implemented verifier/controller/evaluator and local evidence.
+- `member4_integration.md`: CPU-only multi-provider diagnosis/proposal implementation.
 - `contracts/interface_spec.md`: teammate exchange and trust-boundary specification.
 - `source_analysis.md`: reconciliation of supplied project sources.
 - `sources/README.md`: locations and review status of supplied source material.

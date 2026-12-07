@@ -1,0 +1,75 @@
+[
+  {
+    "provider_id": "openai",
+    "model_id": "gpt-recorded-v1",
+    "decision": {
+      "candidates": [
+        {
+          "entity_kind": "Deployment",
+          "entity_id": "taxi-inference",
+          "namespace": "verimlops-research",
+          "confidence": 0.88,
+          "explanation": "Prediction anomaly is associated with the currently served model identity."
+        }
+      ],
+      "evidence_ids": ["ev-0123456789abcdef0123456789abcdef"],
+      "recommended_action": "ROUTE_TO_APPROVED_MODEL_REVISION",
+      "rationale": "Route traffic to the controller-supplied approved model identity."
+    }
+  },
+  {
+    "provider_id": "gemini",
+    "model_id": "gemini-recorded-v1",
+    "decision": {
+      "candidates": [
+        {
+          "entity_kind": "Deployment",
+          "entity_id": "taxi-inference",
+          "namespace": "verimlops-research",
+          "confidence": 0.81,
+          "explanation": "The deployment is serving anomalous predictions under the observed identity."
+        }
+      ],
+      "evidence_ids": ["ev-0123456789abcdef0123456789abcdef"],
+      "recommended_action": "ROUTE_TO_APPROVED_MODEL_REVISION",
+      "rationale": "Use the approved model revision without changing image or feature identities."
+    }
+  },
+  {
+    "provider_id": "anthropic",
+    "model_id": "claude-recorded-v1",
+    "decision": {
+      "candidates": [
+        {
+          "entity_kind": "Deployment",
+          "entity_id": "taxi-inference",
+          "namespace": "verimlops-research",
+          "confidence": 0.83,
+          "explanation": "Available diagnostic evidence points to the model-serving deployment."
+        }
+      ],
+      "evidence_ids": ["ev-0123456789abcdef0123456789abcdef"],
+      "recommended_action": "ROUTE_TO_APPROVED_MODEL_REVISION",
+      "rationale": "A bounded model route is preferable to an unrestricted restart."
+    }
+  },
+  {
+    "provider_id": "llama-local",
+    "model_id": "llama-recorded-v1",
+    "decision": {
+      "candidates": [
+        {
+          "entity_kind": "Deployment",
+          "entity_id": "taxi-inference",
+          "namespace": "verimlops-research",
+          "confidence": 0.74,
+          "explanation": "The prediction anomaly is localized to the inference deployment."
+        }
+      ],
+      "evidence_ids": ["ev-0123456789abcdef0123456789abcdef"],
+      "recommended_action": "RESTART_APPROVED_WORKLOAD",
+      "rationale": "Restart the approved workload while preserving the observed identity."
+    }
+  }
+]
+

@@ -22,6 +22,7 @@ In the VS Code PowerShell terminal, run these from the project root:
 .\.venv\Scripts\python.exe -m verimlops doctor
 .\.venv\Scripts\python.exe scripts/storage_report.py
 .\.venv\Scripts\python.exe scripts/run_contract_demo.py
+.\.venv\Scripts\python.exe scripts/run_member4_demo.py
 .\.venv\Scripts\python.exe scripts/run_fixture_episode.py --output artifacts\fixture\episodes.jsonl
 .\.venv\Scripts\python.exe scripts/evaluate_episodes.py artifacts\fixture\episodes.jsonl --horizon-seconds 600
 powershell -NoProfile -File scripts/check.ps1
@@ -57,6 +58,7 @@ agentP2/
 |   |-- recovery/            Checkpoint-bound compensation planning
 |   |-- adapters/            Typed interfaces and synthetic test doubles
 |   |-- evaluation/          Step 5: experiment orchestration and metrics
+|   |-- agents/              Multi-provider diagnosis and safe action proposals
 |   |-- diagnostics.py       Local environment checks only
 |   `-- __main__.py          Local setup diagnostic command
 |-- tests/                   Unit, contract, and integration test locations
